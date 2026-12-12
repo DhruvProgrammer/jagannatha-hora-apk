@@ -478,6 +478,32 @@
       setSaved(list); renderSaved(); toast("Saved to this device");
     };
 
+    const currentSettings = () => window.Hora.Settings.create({ ayanamsa: V.ayanamsaId, node: V.nodeMode });
+    $("btnJhdExport").onclick = () => {
+      const i = state.input;
+      const record = window.Hora.Chart.create({
+        name: i.name, birth: {
+          year: i.year, month: i.month, day: i.day, hour: i.hour, minute: i.minute, second: i.second || 0,
+          place: i.place, lat: i.lat, lon: i.lon, tz: i.tzHours
+        }, settings: currentSettings()
+      });
+      $("jhdText").value = window.Hora.Jhd.exportChart(record);
+      toast("Exported - copy the text to a .jhd file");
+    };
+    $("btnJhdImport").onclick = () => {
+      const text = $("jhdText").value.trim();
+      if (!text) { toast("Paste a .jhd file first"); return; }
+      try {
+        const record = window.Hora.Jhd.importChart(text, currentSettings());
+        const b = record.birth;
+        state.input = {
+          name: record.name, year: b.year, month: b.month, day: b.day, hour: b.hour, minute: b.minute,
+          second: b.second, place: b.place, lat: b.lat, lon: b.lon, tzHours: b.tz, tzName: null
+        };
+        recompute(); toast("Imported from .jhd");
+      } catch (e) { toast("Import failed: " + e.message); }
+    };
+
     const pr = $("placeResults");
     $("fPlace").oninput = (e) => {
       const hits = searchCities(e.target.value);
