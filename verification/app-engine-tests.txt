@@ -1,0 +1,57 @@
+sweph version: 2.10.03
+houses keys: [ 'cusps', 'ascmc' ] | inner: [ 'cusps', 'ascmc' ]
+PASS  houses_ex returns 12 cusps + ascmc
+PASS  Lahiri ayanamsa @J2000 ≈ 23.853°  — 23.857092°
+PASS  precession rate ≈ 50.3 arcsec/yr  — 50.290"/yr
+  lagna: Libra 4°37'12"
+  As Libra          4°37'12"  Chitra             pada 4  H 1
+  Su Virgo         16°53'37"  Hasta              pada 3  H12
+  Mo Cancer        27°56'21"  Ashlesha           pada 4  H10
+  Ma Libra         26°21'57"  Vishakha           pada 2  H 1
+  Me Libra         11°44'08"  Swati              pada 2  H 1
+  Ju Aries         28°08'19"  Krittika           pada 1  H 7  R
+  Ve Libra         24°23'59"  Vishakha           pada 2  H 1
+  Sa Scorpio       20°19'41"  Jyeshtha           pada 2  H 2
+  Ra Cancer        12°08'50"  Pushya             pada 3  H10
+  Ke Capricorn     12°08'50"  Shravana           pada 1  H 4
+PASS  all 10 bodies computed
+PASS  Ketu is exactly opposite Rahu
+PASS  lagna house = 1, houses 1..12 unique
+PASS  Sun in Virgo for 2 Oct (sidereal)  — Virgo
+PASS  navamsa starting signs (Ar→Ar, Ta→Cp, Ge→Li, Cn→Cn...)
+PASS  navamsa of 0°00' Aries = Aries
+PASS  navamsa of 3°20' Aries = Taurus
+PASS  D30 uses unequal 5/5/7/5/8 parts
+PASS  mahadasha cycle totals 120 years  — 120y
+PASS  antardasas sum to their mahadasha
+PASS  first mahadasha starts before birth (dasha sesham)
+PASS  dasha lord = Moon nakshatra lord  — Me / Ashlesha
+PASS  mahadashas are contiguous
+PASS  tithi index within 1..30  — Krishna Ekadashi
+PASS  yoga/nakshatra/karana present  — Ashlesha / Sadhya / Balava
+PASS  JD → local date round trip  — {"year":1869,"month":10,"day":2,"hour":7,"minute":12,"second":0}
+PASS  switching ayanamsa shifts longitudes  — Δ=3.9587°
+PASS  BAV Su total = 48  — 48
+PASS  BAV Mo total = 49  — 49
+PASS  BAV Ma total = 39  — 39
+PASS  BAV Me total = 54  — 54
+PASS  BAV Ju total = 56  — 56
+PASS  BAV Ve total = 52  — 52
+PASS  BAV Sa total = 39  — 39
+PASS  Sarvashtakavarga totals 337 bindus  — 337
+PASS  SAV = column sums of the 7 BAVs
+PASS  every sign gets 0..8 bindus per BAV
+PASS  each reference contributes its declared bindu count
+PASS  SAV still 337 for a second chart  — 337
+PASS  SAV distribution actually differs between charts  — 21/25/26/35/39/27/22/24/28/26/31/33 vs 27/37/27/29/26/18/33/21/31/29/29/30
+PASS  one yogini cycle totals 36 years  — 36y
+PASS  3 yogini cycles span 108 years (covers the present day)  — 24 periods
+PASS  yogini repeats the same 8 lords each cycle
+PASS  yogini periods are contiguous
+PASS  yogini antardasas sum to their period
+PASS  yogini starts before birth (balance carried)
+PASS  start yogini = (nakshatra no. + 3) mod 8  — Ashlesha #9 → Bhadrika
+PASS  true vs mean node differ, but by < 2°  — 90.75′
+PASS  Ketu stays exactly opposite Rahu (true node)
+
+ALL ENGINE TESTS PASSED
