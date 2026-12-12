@@ -1,0 +1,7 @@
+# Local tooling installs (see REA-INSTALL.md)
+node_modules/
+rea/
+
+# OS junk
+Thumbs.db
+.DS_Store
