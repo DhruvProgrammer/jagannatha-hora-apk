@@ -142,6 +142,15 @@
         </select>
       </label>
     </div>
+    <div class="card">
+      <div class="card-title">JHora .jhd files <span class="hint">paste to import · export current</span></div>
+      <textarea id="jhdText" class="jhd-text" rows="5" spellcheck="false" placeholder="Paste a Jagannatha Hora .jhd file here, then tap Import chart."></textarea>
+      <div class="btn-row">
+        <button class="btn ghost grow" id="btnJhdExport">Export current</button>
+        <button class="btn primary grow" id="btnJhdImport">Import chart</button>
+      </div>
+      <div class="hint" style="margin-top:8px">Birth time on line 4 is read as HH.MM, the notation every other field uses.</div>
+    </div>
     <div class="card about">
       <div class="card-title">About</div>
       <p><b>Hora 1.1</b> — offline Vedic astrology. Feature set informed by a static
@@ -222,6 +231,9 @@
 
 <script src="vendor/sweph.js"></script>
 <script src="vendor/cities.js"></script>
+<script src="js/core/settings.js"></script>
+<script src="js/core/chart.js"></script>
+<script src="js/tools/jhd.js"></script>
 <script src="js/vedic.js"></script>
 <script src="js/ui.js"></script>
 </body>
