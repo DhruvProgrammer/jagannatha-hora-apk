@@ -80,15 +80,44 @@
   };
   const MOOLATRIKONA = { Su: [4, 0, 20], Mo: [1, 4, 20], Ma: [0, 0, 12], Me: [5, 16, 20], Ju: [8, 0, 10], Ve: [6, 0, 5], Sa: [10, 0, 20] };
 
-  const AYANAMSAS = [
-    { id: 1, name: "Lahiri (Chitrapaksha)" },
-    { id: 3, name: "Krishnamurti (KP)" },
-    { id: 0, name: "Fagan / Bradley" },
-    { id: 2, name: "Raman" },
-    { id: 5, name: "Yukteshwar" },
-    { id: 14, name: "True Chitra" },
-    { id: 27, name: "True Revati" }
+  // Ayanamsas are resolved from the Swiss Ephemeris sid-mode constants after
+  // init(), so a label can never drift from its numeric id. Ordered by how
+  // often each is used in practice.
+  const AYANAMSA_DEFS = [
+    ["LAHIRI", "Lahiri (Chitrapaksha)"],
+    ["KRISHNAMURTI", "Krishnamurti (KP)"],
+    ["RAMAN", "Raman"],
+    ["FAGAN_BRADLEY", "Fagan / Bradley"],
+    ["YUKTESHWAR", "Yukteshwar"],
+    ["JN_BHASIN", "J.N. Bhasin"],
+    ["TRUE_CITRA", "True Chitra"],
+    ["TRUE_REVATI", "True Revati"],
+    ["TRUE_PUSHYA", "True Pushya"],
+    ["SURYASIDDHANTA", "Surya Siddhanta"],
+    ["SURYASIDDHANTA_MSUN", "Surya Siddhanta (mean Sun)"],
+    ["SS_CITRA", "S.S. Citra"],
+    ["SS_REVATI", "S.S. Revati"],
+    ["ARYABHATA", "Aryabhata"],
+    ["ARYABHATA_522", "Aryabhata 522"],
+    ["LAHIRI_1940", "Lahiri 1940"],
+    ["LAHIRI_ICRC", "Lahiri ICRC"],
+    ["GALCENT_0SAG", "Galactic Centre (0° Sag)"],
+    ["GALEQU_IAU1958", "Galactic Equator (IAU 1958)"],
+    ["ALDEBARAN_15TAU", "Aldebaran 15° Taurus"],
+    ["HIPPARCHOS", "Hipparchos"],
+    ["J2000", "J2000"],
+    ["J1900", "J1900"],
+    ["B1950", "B1950"]
   ];
+  const AYANAMSAS = [];
+  function resolveAyanamsas() {
+    AYANAMSAS.length = 0;
+    for (const [key, name] of AYANAMSA_DEFS) {
+      const id = swe && swe["SE_SIDM_" + key];
+      if (Number.isInteger(id)) AYANAMSAS.push({ id, name });
+      else if (swe) console.warn("unknown ayanamsa sid mode:", key);
+    }
+  }
 
   /* ------------------------------------------------------------- vargas --- */
   const modeOf = (s) => SIGNS[s].mode;
@@ -101,11 +130,13 @@
     { n: 2, name: "Hora", sa: "D-2", use: "Wealth, sustenance" },
     { n: 3, name: "Drekkana", sa: "D-3", use: "Siblings, courage" },
     { n: 4, name: "Chaturthamsa", sa: "D-4", use: "Home, property, fortune" },
+    { n: 5, name: "Panchamsa", sa: "D-5", use: "Fame, authority, power" },
     { n: 6, name: "Shashtamsa", sa: "D-6", use: "Health, disputes" },
     { n: 7, name: "Saptamsa", sa: "D-7", use: "Children, creativity" },
     { n: 8, name: "Ashtamsa", sa: "D-8", use: "Longevity, upheavals" },
     { n: 9, name: "Navamsa", sa: "D-9", use: "Spouse, dharma, inner strength" },
     { n: 10, name: "Dasamsa", sa: "D-10", use: "Career, status" },
+    { n: 11, name: "Rudramsa", sa: "D-11", use: "Gains, destruction" },
     { n: 12, name: "Dwadasamsa", sa: "D-12", use: "Parents, ancestry" },
     { n: 16, name: "Shodasamsa", sa: "D-16", use: "Vehicles, comforts" },
     { n: 20, name: "Vimsamsa", sa: "D-20", use: "Worship, spiritual practice" },
@@ -114,7 +145,8 @@
     { n: 30, name: "Trimsamsa", sa: "D-30", use: "Misfortunes, health risks" },
     { n: 40, name: "Khavedamsa", sa: "D-40", use: "Maternal legacy" },
     { n: 45, name: "Akshavedamsa", sa: "D-45", use: "Paternal legacy, character" },
-    { n: 60, name: "Shashtyamsa", sa: "D-60", use: "Karma, final verdict" }
+    { n: 60, name: "Shashtyamsa", sa: "D-60", use: "Karma, final verdict" },
+    { n: 81, name: "Nava-Navamsa", sa: "D-81", use: "Navamsa of the navamsa" }
   ];
 
   function vargaSign(lon, n) {
@@ -130,11 +162,13 @@
       }
       case 3: return (s + [0, 4, 8][part]) % 12;
       case 4: return (s + [0, 3, 6, 9][part]) % 12;
+      case 5: return (odd ? [0, 10, 8, 2, 6] : [1, 5, 11, 9, 7])[part];
       case 6: return (s + part) % 12;
       case 7: return (s + part + (odd ? 0 : 6)) % 12;
       case 8: return (MODE_START[modeOf(s)] + part) % 12;
       case 9: return (s * 9 + part) % 12;
       case 10: return (s + part + (odd ? 0 : 8)) % 12;
+      case 11: return ((12 - s) % 12 + part) % 12; // reverse count from Aries, then forward
       case 12: return (s + part) % 12;
       case 16: return (MODE_START[modeOf(s)] + part) % 12;
       case 20: return (({ Movable: 0, Fixed: 8, Dual: 4 })[modeOf(s)] + part) % 12;
@@ -150,6 +184,7 @@
       case 40: return ((odd ? 0 : 6) + part) % 12;
       case 45: return (MODE_START[modeOf(s)] + part) % 12;
       case 60: return (s + part) % 12;
+      case 81: return (s * 9 + part) % 12; // navamsa applied twice (81 ≡ 9 mod 12)
       default: return (s + part) % 12;
     }
   }
@@ -163,6 +198,7 @@
   async function init() {
     if (swe) return swe;
     swe = await global.SwephLoader.load();
+    resolveAyanamsas();
     swe.swe_set_sid_mode(sidMode, 0, 0);
     return swe;
   }
