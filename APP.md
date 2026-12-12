@@ -36,7 +36,9 @@ every division; tap a planet to see its sign across all vargas.
 
 **Planets tab** — all 10 bodies (Ascendant, Sun…Saturn, Rahu/Ketu): sign, exact D°M′S″,
 nakshatra + pada + nakshatra lord, whole-sign house, retrograde flag, and dignity
-(exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart.
+(exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart and the
+11 classical upagrahas (Gulika, Mandi, Kaala, Mrityu, Ardhaprahara, Yamakantaka, Dhuma,
+Vyatipata, Parivesha, Indrachapa, Upaketu).
 
 **Dasha tab** — two systems, switchable:
 - *Vimshottari* (120-year cycle) with dasha-sesham balance at birth, 9 mahadashas.
