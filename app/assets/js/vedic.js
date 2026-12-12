@@ -211,6 +211,9 @@
   function setNodeMode(mode) { nodeMode = mode === "true" ? "true" : "mean"; }
 
   const norm360 = (x) => ((x % 360) + 360) % 360;
+  // Swiss Ephemeris swe_day_of_week() returns 0 = Monday; the app's tables are
+  // Sunday-first, so shift by one.
+  const weekdayOf = (jd) => (swe.swe_day_of_week(jd) + 1) % 7;
 
   function nakshatraOf(lon) {
     const span = 360 / 27;
@@ -329,8 +332,9 @@
       houses: Array.from({ length: 12 }, (_, i) => (ascSign + i) % 12),
       panchanga: panchangaOf(sun.lon, moon.lon, jd, input.tzHours),
       dasha: vimshottari(moon.lon, jd),
-      weekday: WEEKDAYS[swe.swe_day_of_week(jd)],
-      varaLord: VARA_LORD[swe.swe_day_of_week(jd)]
+      upagrahas: upagrahasOf(input, jd, sun.lon),
+      weekday: WEEKDAYS[weekdayOf(jd)],
+      varaLord: VARA_LORD[weekdayOf(jd)]
     };
   }
 
@@ -345,7 +349,7 @@
     const karanaName = karanaIdx === 0 ? KARANAS[0]
       : karanaIdx >= 57 ? KARANAS[8 + (karanaIdx - 57)]
       : KARANAS[1 + ((karanaIdx - 1) % 7)];
-    const wd = swe.swe_day_of_week(jd + tzHours / 24);
+    const wd = weekdayOf(jd + tzHours / 24);
     return {
       tithi: `${paksha} ${tithiName}`, tithiIndex: tithiIdx + 1, paksha,
       tithiElapsed: (diff % 12) / 12,
@@ -421,6 +425,77 @@
       return null;
     })() : null;
     return { md, ad, pd };
+  }
+
+  /* ------------------------------------------------ sunrise + upagrahas --- */
+  function riseSet(jdUT, lat, lon, isRise) {
+    const flag = isRise ? swe.SE_CALC_RISE : swe.SE_CALC_SET;
+    const r = swe.swe_rise_trans(jdUT, swe.SE_SUN, null, swe.SEFLG_MOSEPH, flag, [lon, lat, 0], 1013.25, 20);
+    return typeof r === "number" ? r : (r && r.tret != null ? r.tret : r && r[1]);
+  }
+
+  function ascAt(jd, lat, lon) {
+    const raw = swe.swe_houses_ex(jd, FLAGS(), lat, lon, "W");
+    const hd = raw && raw.data ? raw.data : raw;
+    return norm360((hd.ascmc || hd.ascmcArray || [])[0]);
+  }
+
+  // Saturn's part of the 8 (BPHS ch. 3: day counted from the weekday lord,
+  // night from the lord of the 5th weekday), indexed by weekday 0=Sun..6=Sat.
+  const GULIKA_PART = { day: [7, 6, 5, 4, 3, 2, 1], night: [3, 2, 1, 7, 6, 5, 4] };
+
+  /**
+   * Classical upagrahas. The six time-based ones need sunrise and sunset at
+   * the birth place; the five Sun-based ones are pure offsets from the Sun.
+   * Gulika is the ascendant at the start of Saturn's part and Mandi at its
+   * middle (the Jagannatha Hora convention); Kaala, Mrityu, Ardhaprahara and
+   * Yamakantaka sit at the middle of the Sun/Mars/Mercury/Jupiter parts.
+   */
+  function upagrahasOf(input, jd, sunLon) {
+    const { lat, lon, tzHours } = input;
+    const midnight = Math.floor(jd + tzHours / 24 - 0.5) + 0.5 - tzHours / 24;
+    const srToday = riseSet(midnight, lat, lon, true);
+    const srYesterday = riseSet(midnight - 1.1, lat, lon, true);
+    const vedicSunrise = jd < srToday ? srYesterday : srToday;
+    const sunset = Number.isFinite(vedicSunrise) ? riseSet(vedicSunrise, lat, lon, false) : NaN;
+    const nextSunrise = Number.isFinite(sunset) ? riseSet(sunset, lat, lon, true) : NaN;
+
+    const points = [];
+    if (Number.isFinite(vedicSunrise) && Number.isFinite(sunset) && Number.isFinite(nextSunrise)) {
+      const isDay = jd < sunset;
+      const start = isDay ? vedicSunrise : sunset;
+      const span = (isDay ? sunset : nextSunrise) - start;
+      const wd = weekdayOf(vedicSunrise + tzHours / 24);
+      const startLord = isDay ? wd : (wd + 4) % 7; // night starts from the 5th weekday
+      const partOf = (planetIdx) => ((planetIdx - startLord + 7) % 7) + 1;
+      const satPart = (isDay ? GULIKA_PART.day : GULIKA_PART.night)[wd];
+      const atStart = (part) => start + ((part - 1) * span) / 8;
+      const atMiddle = (part) => start + ((part - 0.5) * span) / 8;
+      points.push(
+        { key: "Gu", name: "Gulika", part: satPart, lon: ascAt(atStart(satPart), lat, lon) },
+        { key: "Mn", name: "Mandi", part: satPart, lon: ascAt(atMiddle(satPart), lat, lon) },
+        { key: "Ka", name: "Kaala", part: partOf(0), lon: ascAt(atMiddle(partOf(0)), lat, lon) },
+        { key: "Mr", name: "Mrityu", part: partOf(2), lon: ascAt(atMiddle(partOf(2)), lat, lon) },
+        { key: "Ap", name: "Ardhaprahara", part: partOf(3), lon: ascAt(atMiddle(partOf(3)), lat, lon) },
+        { key: "Yg", name: "Yamakantaka", part: partOf(4), lon: ascAt(atMiddle(partOf(4)), lat, lon) }
+      );
+    }
+
+    const dhuma = norm360(sunLon + 133 + 20 / 60);
+    const vyatipata = norm360(360 - dhuma);
+    const parivesha = norm360(vyatipata + 180);
+    const indrachapa = norm360(360 - parivesha);
+    points.push(
+      { key: "Dh", name: "Dhuma", lon: dhuma },
+      { key: "Vy", name: "Vyatipata", lon: vyatipata },
+      { key: "Pv", name: "Parivesha", lon: parivesha },
+      { key: "Ic", name: "Indrachapa", lon: indrachapa },
+      { key: "Uk", name: "Upaketu", lon: norm360(indrachapa + 16 + 40 / 60) }
+    );
+    return points.map((p) => {
+      const sign = Math.floor(p.lon / 30) % 12;
+      return { ...p, sign, degInSign: p.lon - sign * 30 };
+    });
   }
 
   /* ------------------------------------------------- ashtakavarga --- */
@@ -535,7 +610,7 @@
   const api = {
     init, setAyanamsa, setNodeMode, computeChart, vimshottari, yoginiDasha, findCurrentDasha,
     panchangaOf, ashtakavarga, vargaSign, nakshatraOf, dignityOf, julianDayUT, jdToDate,
-    fmtDate, fmtDateTime, dms, norm360,
+    fmtDate, fmtDateTime, dms, norm360, riseSet, upagrahasOf,
     SIGNS, PLANETS, NAKSHATRAS, VARGAS, AYANAMSAS, DASHA_ORDER, DASHA_YEARS, WEEKDAYS,
     YOGINIS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
     get engine() { return swe; },
