@@ -163,6 +163,28 @@ const nakNum = byKey.Mo.nakIndex !== undefined ? byKey.Mo.nakIndex + 1 : V.NAKSH
 check("start yogini = (nakshatra no. + 3) mod 8",
   yg.startName === V.YOGINIS[(nakNum + 3) % 8].name, `${byKey.Mo.nakshatra} #${nakNum} → ${yg.startName}`);
 
+/* 11b. Upagrahas */
+const nagpur = V.computeChart({
+  year: 1990, month: 9, day: 12, hour: 14, minute: 30,
+  lat: 21.1458, lon: 79.0882, tzHours: 5.5, place: "Nagpur"
+});
+const up = Object.fromEntries(nagpur.upagrahas.map((u) => [u.key, u]));
+const upSun = nagpur.bodies.find((b) => b.key === "Su").lon;
+check("11 upagrahas are computed", nagpur.upagrahas.length === 11, nagpur.upagrahas.map((u) => u.name).join(" "));
+check("Upaketu is exactly 30° behind the Sun",
+  Math.abs(V.norm360(up.Uk.lon - upSun) - 330) < 1e-6, V.norm360(up.Uk.lon - upSun).toFixed(4) + "°");
+check("Parivesha is 180° from Vyatipata", Math.abs(V.norm360(up.Pv.lon - up.Vy.lon) - 180) < 1e-6);
+check("Indrachapa is 180° from Dhuma", Math.abs(V.norm360(up.Ic.lon - up.Dh.lon) - 180) < 1e-6);
+check("Vyatipata completes Dhuma to 360°", Math.abs(V.norm360(up.Vy.lon + up.Dh.lon)) < 1e-6);
+// Portion arithmetic: Wednesday day birth -> Saturn's portion is the 4th
+// (BPHS: day parts counted from the weekday lord). The Sun is then the 5th.
+check("Gulika sits in Saturn's 4th portion (Wednesday day)", up.Gu.part === 4 && up.Mn.part === 4, "part " + up.Gu.part);
+check("Kaala follows the weekday order from the day lord", up.Ka.part === 5, "part " + up.Ka.part);
+check("Gulika and Mandi are distinct points", Math.abs(V.norm360(up.Mn.lon - up.Gu.lon)) < 30);
+check("weekday matches the civil date", gandhi.weekday === "Saturday" && nagpur.weekday === "Wednesday",
+  gandhi.weekday + " / " + nagpur.weekday);
+check("vara in panchanga matches the weekday", nagpur.panchanga.vara === "Wednesday", nagpur.panchanga.vara);
+
 /* 12. Mean vs true node */
 V.setNodeMode("true");
 const trueNode = V.computeChart(gandhi.input).bodies.find((b) => b.key === "Ra").lon;
