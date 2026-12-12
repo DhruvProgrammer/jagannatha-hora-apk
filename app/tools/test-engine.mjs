@@ -185,6 +185,19 @@ check("weekday matches the civil date", gandhi.weekday === "Saturday" && nagpur.
   gandhi.weekday + " / " + nagpur.weekday);
 check("vara in panchanga matches the weekday", nagpur.panchanga.vara === "Wednesday", nagpur.panchanga.vara);
 
+/* 11c. Sunrise / sunset / moonrise / moonset */
+const minutes = (o) => o.hour * 60 + o.minute;
+check("rise and set times are computed",
+  !!(nagpur.riseSetTimes.sunrise && nagpur.riseSetTimes.sunset && nagpur.riseSetTimes.moonrise && nagpur.riseSetTimes.moonset),
+  JSON.stringify(nagpur.riseSetTimes));
+check("sunrise ≈ 06:03 for Nagpur (published, ±10 min)", Math.abs(minutes(nagpur.riseSetTimes.sunrise) - 363) <= 10,
+  nagpur.riseSetTimes.sunrise.hour + ":" + nagpur.riseSetTimes.sunrise.minute);
+check("sunset ≈ 18:16 for Nagpur (published, ±10 min)", Math.abs(minutes(nagpur.riseSetTimes.sunset) - 1096) <= 10,
+  nagpur.riseSetTimes.sunset.hour + ":" + nagpur.riseSetTimes.sunset.minute);
+const polar = V.computeChart({ year: 1990, month: 12, day: 21, hour: 12, minute: 0, lat: 80, lon: 15, tzHours: 1 });
+check("polar night does not throw and reports no sunrise",
+  polar.riseSetTimes.sunrise === null && polar.riseSetTimes.sunset === null, JSON.stringify(polar.riseSetTimes));
+
 /* 12. Mean vs true node */
 V.setNodeMode("true");
 const trueNode = V.computeChart(gandhi.input).bodies.find((b) => b.key === "Ra").lon;
