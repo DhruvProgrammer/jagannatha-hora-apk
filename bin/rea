@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# REA launcher for this workspace.
+# Runs the locally installed rea-agents CLI with a Node.js runtime that
+# satisfies REA's engine floor (^22.23.4 || ^24.22.1 || >=26.12.1).
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+ENTRY="$ROOT/node_modules/rea-agents/scripts/rea.mjs"
+
+if [[ ! -f "$ENTRY" ]]; then
+  printf 'REA is not installed at %s\nRun: bash %s/setup-rea.sh\n' "$ENTRY" "$ROOT" >&2
+  exit 1
+fi
+
+# Prefer the pinned runtime, then REA_NODE, then a supported node on PATH.
+NODE_BIN="${REA_NODE:-}"
+if [[ -z "$NODE_BIN" ]]; then
+  if [[ -x /opt/node24/bin/node ]]; then
+    NODE_BIN=/opt/node24/bin/node
+  else
+    NODE_BIN="$(command -v node || true)"
+  fi
+fi
+
+if [[ -z "$NODE_BIN" || ! -x "$NODE_BIN" ]]; then
+  printf 'No Node.js runtime found. Run: bash %s/setup-rea.sh\n' "$ROOT" >&2
+  exit 1
+fi
+
+# procps `ps` is required on Linux for REA's owned-process checks.
+if [[ "$(uname -s)" == "Linux" ]] && ! command -v ps >/dev/null 2>&1; then
+  printf 'warning: `ps` (procps) is missing; REA JavaScript/Electron and engine launches will fail ownership checks.\n' >&2
+fi
+
+exec "$NODE_BIN" "$ENTRY" "$@"
