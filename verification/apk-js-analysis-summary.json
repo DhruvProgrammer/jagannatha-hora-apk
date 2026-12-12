@@ -1,0 +1,65 @@
+{
+ "operation": "analyze_javascript_application",
+ "evidence_id": "ev_979025cb4b7a3534d0226d710ae4e8752c3a3e5225f4f1d07572cf835aee6c9f",
+ "subject": {
+  "name": "assets",
+  "digest": {
+   "sha256": "6a40ed37e4ecb618704700ea8ce2cb26b7b9032ab6b5de8de3fd989c41692375"
+  },
+  "local_path": "/opt/apkcheck/assets",
+  "format": "directory",
+  "architecture": null
+ },
+ "nodes": 31,
+ "edges": 37,
+ "kinds": {
+  "endpoint": 3,
+  "javascript-module": 17,
+  "javascript-asset": 4,
+  "artifact": 2,
+  "unknown": 2,
+  "storage": 2,
+  "electron-renderer": 1
+ },
+ "modules": [
+  "js/vedic.js",
+  null,
+  null,
+  null,
+  null,
+  "vendor/cities.js",
+  null,
+  null,
+  "vendor/sweph.js",
+  null,
+  "js/vedic.js:default",
+  null,
+  null,
+  null,
+  null,
+  "js/ui.js",
+  null
+ ],
+ "confidence": "derived",
+ "limitations": [
+  "Alias selection expansion was conservatively bounded (maximum 512 additional selector states); selected paths remain unknown. Semantic alias-selections budget reached: semantic_precision.alias_selections=512 additional selector states (default 512). Increase semantic_precision.alias_selections on the next analysis call (analyze_javascript_application or analyze_web_bundle), or pass --semantic-precision JSON on the CLI; no REA restart is required. Worker memory, transfer and graph-retention limits remain independent. Cyclic or unsupported evaluations remain unknown regardless of budget.",
+  "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+  "Graph coverage is incomplete; unavailable facts remain explicit and must not be read as absence.",
+  "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+  "Primitive string-byte budget exceeded (maximum 1048576 estimated JSON bytes). Semantic primitive-bytes budget reached: semantic_precision.primitive_bytes=1048576 estimated JSON bytes (default 1048576). Increase semantic_precision.primitive_bytes on the next analysis call (analyze_javascript_application or analyze_web_bundle), or pass --semantic-precision JSON on the CLI; no REA restart is required. Worker memory, transfer and graph-retention limits remain independent. Cyclic or unsupported evaluations remain unknown regardless of budget.",
+  "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+  "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+  "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code.",
+  "js/vedic.js: Resource constraint during analyze_javascript_application: Semantic graph for js/vedic.js exceeds the parent's remaining result budget; static and module facts were retained",
+  "vendor/sweph.js: Resource constraint during analyze_javascript_application: Semantic graph for vendor/sweph.js exceeds the parent's remaining result budget; static and module facts were retained"
+ ],
+ "endpoints": [
+  "`${a}/${e}`",
+  "r",
+  "e"
+ ],
+ "storage": [
+  "local-storage",
+  "local-storage"
+ ]
+}
