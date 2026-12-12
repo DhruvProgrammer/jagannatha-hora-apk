@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "rea": {
+      "command": "/tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/bin/rea",
+      "args": [
+        "--mcp"
+      ],
+      "env": {
+        "REA_MCP_INPUT_SCHEMA_PROFILE": "compact"
+      }
+    }
+  }
+}
