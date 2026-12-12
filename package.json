@@ -1,0 +1,13 @@
+{
+  "name": "rea-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workspace with REA (morluto/rea) installed as a local CLI + MCP server",
+  "type": "module",
+  "dependencies": {
+    "rea-agents": "6.9.0"
+  },
+  "scripts": {
+    "rea": "rea"
+  }
+}
