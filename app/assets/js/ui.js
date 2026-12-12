@@ -360,6 +360,11 @@
     const db = c.bodies.filter((b) => b.dignity === "Debilitated").map((b) => b.ab);
     const retro = c.bodies.filter((b) => b.retro).map((b) => b.ab);
     const own = c.bodies.filter((b) => b.dignity === "Own sign" || b.dignity === "Moolatrikona").map((b) => b.ab);
+    const rs = c.riseSetTimes || {};
+    const hhmm = (o) => (o ? `${String(o.hour).padStart(2, "0")}:${String(o.minute).padStart(2, "0")}` : "—");
+    $("riseSetGrid").innerHTML =
+      cell("Sunrise", hhmm(rs.sunrise)) + cell("Sunset", hhmm(rs.sunset)) +
+      cell("Moonrise", hhmm(rs.moonrise)) + cell("Moonset", hhmm(rs.moonset));
     $("factors").innerHTML =
       cell("Exalted", ex.length ? ex.join(" ") : "none") +
       cell("Debilitated", db.length ? db.join(" ") : "none") +
