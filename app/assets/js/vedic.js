@@ -333,6 +333,7 @@
       panchanga: panchangaOf(sun.lon, moon.lon, jd, input.tzHours),
       dasha: vimshottari(moon.lon, jd),
       upagrahas: upagrahasOf(input, jd, sun.lon),
+      riseSetTimes: riseSetTimes(input, jd),
       weekday: WEEKDAYS[weekdayOf(jd)],
       varaLord: VARA_LORD[weekdayOf(jd)]
     };
@@ -428,10 +429,34 @@
   }
 
   /* ------------------------------------------------ sunrise + upagrahas --- */
-  function riseSet(jdUT, lat, lon, isRise) {
+  function riseSet(jdUT, lat, lon, isRise, ipl) {
     const flag = isRise ? swe.SE_CALC_RISE : swe.SE_CALC_SET;
-    const r = swe.swe_rise_trans(jdUT, swe.SE_SUN, null, swe.SEFLG_MOSEPH, flag, [lon, lat, 0], 1013.25, 20);
-    return typeof r === "number" ? r : (r && r.tret != null ? r.tret : r && r[1]);
+    const body = ipl == null ? swe.SE_SUN : ipl;
+    try {
+      const r = swe.swe_rise_trans(jdUT, body, null, swe.SEFLG_MOSEPH, flag, [lon, lat, 0], 1013.25, 20);
+      return typeof r === "number" ? r : (r && r.tret != null ? r.tret : r && r[1]);
+    } catch (e) {
+      return null; // polar day/night: no rise or set on this day
+    }
+  }
+
+  /** Julian day (UT) of local midnight for the day containing jd. */
+  function localMidnight(jd, tzHours) {
+    return Math.floor(jd + tzHours / 24 - 0.5) + 0.5 - tzHours / 24;
+  }
+
+  /** Sun and Moon rise/set for the birth day, as local clock times. */
+  function riseSetTimes(input, jd) {
+    const m = localMidnight(jd, input.tzHours);
+    const at = (ipl, isRise) => {
+      const t = riseSet(m, input.lat, input.lon, isRise, ipl);
+      // A polar day/night can hand back an event far outside the day - reject it.
+      return Number.isFinite(t) && Math.abs(t - m) < 1.5 ? jdToDate(t, input.tzHours) : null;
+    };
+    return {
+      sunrise: at(swe.SE_SUN, true), sunset: at(swe.SE_SUN, false),
+      moonrise: at(swe.SE_MOON, true), moonset: at(swe.SE_MOON, false)
+    };
   }
 
   function ascAt(jd, lat, lon) {
@@ -453,7 +478,7 @@
    */
   function upagrahasOf(input, jd, sunLon) {
     const { lat, lon, tzHours } = input;
-    const midnight = Math.floor(jd + tzHours / 24 - 0.5) + 0.5 - tzHours / 24;
+    const midnight = localMidnight(jd, tzHours);
     const srToday = riseSet(midnight, lat, lon, true);
     const srYesterday = riseSet(midnight - 1.1, lat, lon, true);
     const vedicSunrise = jd < srToday ? srYesterday : srToday;
@@ -610,7 +635,7 @@
   const api = {
     init, setAyanamsa, setNodeMode, computeChart, vimshottari, yoginiDasha, findCurrentDasha,
     panchangaOf, ashtakavarga, vargaSign, nakshatraOf, dignityOf, julianDayUT, jdToDate,
-    fmtDate, fmtDateTime, dms, norm360, riseSet, upagrahasOf,
+    fmtDate, fmtDateTime, dms, norm360, riseSet, upagrahasOf, riseSetTimes, localMidnight,
     SIGNS, PLANETS, NAKSHATRAS, VARGAS, AYANAMSAS, DASHA_ORDER, DASHA_YEARS, WEEKDAYS,
     YOGINIS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
     get engine() { return swe; },
