@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hora_bg</item>
+        <item name="android:colorPrimary">@color/hora_bg</item>
+        <item name="android:colorPrimaryDark">@color/hora_bg</item>
+        <item name="android:colorAccent">@color/hora_gold</item>
+        <item name="android:statusBarColor">@color/hora_bg</item>
+        <item name="android:navigationBarColor">@color/hora_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
