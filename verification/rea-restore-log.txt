@@ -1,0 +1,66 @@
+
+==> 1/5 Node.js runtime
+installing Node.js v24.22.3 into /opt/node24
+installed: v24.22.3
+
+==> 2/5 procps (`ps`)
+debconf: delaying package configuration, since apt-utils is not installed
+Selecting previously unselected package libproc2-0:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 10781 files and directories currently installed.)
+Preparing to unpack .../libproc2-0_2%3a4.0.2-3_amd64.deb ...
+Unpacking libproc2-0:amd64 (2:4.0.2-3) ...
+Selecting previously unselected package procps.
+Preparing to unpack .../procps_2%3a4.0.2-3_amd64.deb ...
+Unpacking procps (2:4.0.2-3) ...
+Selecting previously unselected package psmisc.
+Preparing to unpack .../psmisc_23.6-1_amd64.deb ...
+Unpacking psmisc (23.6-1) ...
+Setting up psmisc (23.6-1) ...
+Setting up libproc2-0:amd64 (2:4.0.2-3) ...
+Setting up procps (2:4.0.2-3) ...
+Processing triggers for libc-bin (2.36-9+deb12u13) ...
+
+==> 3/5 rea-agents@6.9.0 (npm)
+npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+
+added 30 packages in 20s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   frida@17.23.2 (install: node scripts/install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+==> 4/5 launcher
+/usr/local/bin/rea -> /tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/bin/rea
+
+==> 5/5 source clone (docs, bridges, examples)
+already present: /tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/rea (snapshot copy, no .git)
+
+==> Verify
+6.9.0
+healthy: true
+adapter: production-stdio
+server:
+  name: rea
+  version: 6.9.0
+  protocol_version: 2025-11-25
+inventory:
+  tools:
+    expected: 255
+    observed: 255
+    missing: []
+    unexpected: []
+    duplicates: []
+  prompts:
+    expected: 6
+    observed: 6
+    missing: []
+    unexpected: []
+    duplicates: []
+identity:
+
+Done. Try: rea --help | rea doctor | rea inspect-binary-hardening /bin/ls
