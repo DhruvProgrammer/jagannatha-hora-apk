@@ -91,8 +91,8 @@
 
   function planetLines(list, cx, cy, opts) {
     const o = opts || {};
-    const size = list.length > 4 ? 10 : list.length > 3 ? 11 : 12;
-    const lh = size + 2.5;
+    const size = list.length > 5 ? 10.5 : list.length > 3 ? 11.5 : 13;
+    const lh = size + 2.2;
     const startY = cy - ((list.length - 1) * lh) / 2 + (o.dy || 0);
     return list.map((b, i) => {
       const label = b.ab + (b.retro ? "ʀ" : "");
@@ -119,6 +119,7 @@
         const signIdx = (lagnaSign + h) % 12;
         const [sx, sy] = NORTH_SIGN[h], [ax, ay] = NORTH_ANCHOR[h];
         g += `<text class="cg-sign" x="${T(sx)}" y="${T(sy)}" text-anchor="middle">${signIdx + 1}</text>`;
+        if (h === 0) g += `<text class="cg-lagna-t" x="${T(sx)}" y="${T(sy + 17)}" text-anchor="middle">As</text>`;
         g += planetLines(byHouse[h], T(ax), T(ay));
       }
     } else {
@@ -281,7 +282,7 @@
         }).join("") + `</div>`;
       }
       return `<div class="drow${isCur ? " current" : ""}" data-i="${idx}">
-        <div class="dhead"><div class="dlord">${p.lord}</div>
+        <div class="dhead"><div class="dlord" style="color:${(V.PLANETS.find((x) => x.key === p.lord) || {}).color || "var(--gold)"}">${p.lord}</div>
           <div><div class="dname">${esc(labelOf(p))}${p.atBirth ? " · at birth" : ""}${yogini && p.cycle > 1 ? " · cycle " + p.cycle : ""}</div>
             <div class="ddates">${fd(p.start)} → ${fd(p.end)}</div></div>
           <div class="dyears">${yrs}<br>${open ? "▴" : "▾"}</div></div>${body}</div>`;
@@ -302,8 +303,9 @@
     // SAV: 12 sign cells, heat-mapped over the observed 18..40 band.
     const heat = (v, lo, hi) => {
       const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
-      return `background:rgba(242,208,137,${(0.06 + t * 0.42).toFixed(3)});` +
-             `border-color:rgba(242,208,137,${(0.14 + t * 0.5).toFixed(3)})`;
+      // Keep the tint light enough that gold/muted text stays WCAG AA.
+      return `background:rgba(233,185,95,${(0.04 + t * 0.18).toFixed(3)});` +
+             `border-color:rgba(233,185,95,${(0.12 + t * 0.3).toFixed(3)})`;
     };
     $("savRow").innerHTML = av.sarva.map((v, s) =>
       `<div class="av-cell${v >= 28 ? " strong" : v < 25 ? " weak" : ""}" style="${heat(v, 18, 40)}">
