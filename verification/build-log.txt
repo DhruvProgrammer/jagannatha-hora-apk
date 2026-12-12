@@ -1,0 +1,39 @@
+==> 1/8 launcher icons
+    background #030724 -> gradient #13103B .. #010416
+    23 icon artefacts
+==> 2/8 compile resources (aapt2)
+==> 3/8 link resources + assets (aapt2)
+==> 4/8 javac
+Note: /tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/app/android/java/org/hora/vedic/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+    7 classes
+==> 5/8 dex (d8)
+==> 6/8 package classes.dex
+    added classes.dex
+==> 7/8 zipalign
+==> 8/8 sign
+
+================= VERIFY =================
+Signer #1 certificate DN: CN=Hora, OU=Offline Astrology, O=Hora, L=Local, ST=Local, C=IN
+Signer #1 certificate SHA-256 digest: f084e09da0e60afcd35ca19b45f861cb35f0e441e4a8c7b7364e0bcad9ac631c
+Signer #1 certificate SHA-1 digest: ce0db62b210ac642734b737d28b080bf23b80c2b
+Signer #1 certificate MD5 digest: 3fcb285e374d76bd0b7778b770090b14
+package: name='org.hora.vedic' versionCode='2' versionName='1.1' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'21'
+targetSdkVersion:'34'
+application-label:'Hora'
+launchable-activity: name='org.hora.vedic.MainActivity'  label='' icon=''
+--- contents ---
+  assets/vendor/cities.js                         3143.7 KiB ->   1273.2 KiB
+  assets/vendor/sweph.js                           837.3 KiB ->    365.3 KiB
+  res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png     101.1 KiB ->    101.1 KiB
+  res/mipmap-xxhdpi-v4/ic_launcher_foreground.png      61.2 KiB ->     61.2 KiB
+  res/mipmap-xhdpi-v4/ic_launcher_foreground.png      30.0 KiB ->     30.0 KiB
+  res/mipmap-xxxhdpi-v4/ic_launcher_monochrome.png      29.1 KiB ->     29.1 KiB
+  assets/js/ui.js                                   27.8 KiB ->      8.6 KiB
+  assets/js/vedic.js                                23.0 KiB ->      7.5 KiB
+  res/mipmap-xxxhdpi-v4/ic_launcher_round.png       19.0 KiB ->     19.0 KiB
+  res/mipmap-hdpi-v4/ic_launcher_foreground.png      17.8 KiB ->     17.8 KiB
+  entries: 37
+-rw-r--r-- 1 root root 2096043 Dec 12 13:05 /tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/apk/Hora.apk
+APK: /tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/apk/Hora.apk
