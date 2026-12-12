@@ -225,6 +225,9 @@
         <span class="nak-bar"><i style="width:${Math.min(100, list.length * 25)}%"></i></span>
         <span class="who">${list.join(" ")}</span></div>`;
     }).join("");
+
+    $("upagrahaGrid").innerHTML = (c.upagrahas || []).map((u) =>
+      `<div class="pcell"><small>${esc(u.name)}</small><b>${V.SIGNS[u.sign].ab} ${V.dms(u.degInSign, false)}</b>${u.part ? `<em>part ${u.part} of 8</em>` : ""}</div>`).join("");
   }
 
   function showBody(key) {
