@@ -1,0 +1,60 @@
+installing reference ephemeris (astronomy-engine)…
+
+Porbandar 1869-10-02 07:12 LMT   (ayanamsa 22.03822°)
+  ok  Sun      sweph 188.92769°  astronomy-engine 188.92784°  Δ 0.52"
+  ok  Moon     sweph 139.97330°  astronomy-engine 139.97428°  Δ 3.56"
+  ok  Mars     sweph 228.39999°  astronomy-engine 228.40047°  Δ 1.74"
+  ok  Mercury  sweph 213.76970°  astronomy-engine 213.76990°  Δ 0.70"
+  ok  Jupiter  sweph 50.17277°  astronomy-engine 50.17100°  Δ 6.37"
+  ok  Venus    sweph 226.43378°  astronomy-engine 226.43407°  Δ 1.05"
+  ok  Saturn   sweph 252.36205°  astronomy-engine 252.36068°  Δ 4.95"
+  ok  Ascendant  app(tropical) 206.65827°  horizon-search 206.65415°  Δ 14.84"
+      → sidereal lagna Libra 4°37'12"
+
+Machilipatnam 1970-04-04 17:30 IST   (ayanamsa 23.44163°)
+  ok  Sun      sweph 14.30103°  astronomy-engine 14.30125°  Δ 0.80"
+  ok  Moon     sweph 351.82561°  astronomy-engine 351.82572°  Δ 0.40"
+  ok  Mars     sweph 50.10258°  astronomy-engine 50.10268°  Δ 0.35"
+  ok  Mercury  sweph 26.53387°  astronomy-engine 26.53350°  Δ 1.34"
+  ok  Jupiter  sweph 213.21159°  astronomy-engine 213.21164°  Δ 0.17"
+  ok  Venus    sweph 31.33294°  astronomy-engine 31.33338°  Δ 1.59"
+  ok  Saturn   sweph 38.53819°  astronomy-engine 38.53826°  Δ 0.25"
+  ok  Ascendant  app(tropical) 183.35866°  horizon-search 183.36014°  Δ 5.33"
+      → sidereal lagna Virgo 9°55'01"
+
+London 2000-01-01 12:00 GMT   (ayanamsa 23.85709°)
+  ok  Sun      sweph 280.36892°  astronomy-engine 280.36864°  Δ 1.01"
+  ok  Moon     sweph 223.32378°  astronomy-engine 223.32389°  Δ 0.42"
+  ok  Mars     sweph 327.96331°  astronomy-engine 327.96390°  Δ 2.11"
+  ok  Mercury  sweph 271.88928°  astronomy-engine 271.88891°  Δ 1.31"
+  ok  Jupiter  sweph 25.25303°  astronomy-engine 25.25420°  Δ 4.21"
+  ok  Venus    sweph 241.56580°  astronomy-engine 241.56523°  Δ 2.04"
+  ok  Saturn   sweph 40.39564°  astronomy-engine 40.39612°  Δ 1.75"
+  ok  Ascendant  app(tropical) 24.00662°  horizon-search 24.00270°  Δ 14.14"
+      → sidereal lagna Aries 0°08'58"
+
+New York 2026-11-12 09:00 EST   (ayanamsa 24.23237°)
+  ok  Sun      sweph 230.19781°  astronomy-engine 230.19757°  Δ 0.89"
+  ok  Moon     sweph 266.80403°  astronomy-engine 266.80507°  Δ 3.75"
+  ok  Mars     sweph 144.21908°  astronomy-engine 144.21897°  Δ 0.39"
+  ok  Mercury  sweph 215.14366°  astronomy-engine 215.14382°  Δ 0.59"
+  ok  Jupiter  sweph 145.56693°  astronomy-engine 145.56635°  Δ 2.09"
+  ok  Venus    sweph 202.90533°  astronomy-engine 202.90220°  Δ 11.26"
+  ok  Saturn   sweph 8.63917°  astronomy-engine 8.63634°  Δ 10.20"
+  ok  Ascendant  app(tropical) 257.52466°  horizon-search 257.52692°  Δ 8.16"
+      → sidereal lagna Scorpio 23°17'32"
+
+Sydney 1995-07-15 22:45 AEST   (ayanamsa 23.79472°)
+  ok  Sun      sweph 112.57538°  astronomy-engine 112.57554°  Δ 0.57"
+  ok  Moon     sweph 334.77936°  astronomy-engine 334.77932°  Δ 0.15"
+  ok  Mars     sweph 176.57969°  astronomy-engine 176.57981°  Δ 0.44"
+  ok  Mercury  sweph 98.59486°  astronomy-engine 98.59587°  Δ 3.65"
+  ok  Jupiter  sweph 246.03319°  astronomy-engine 246.03530°  Δ 7.58"
+  ok  Venus    sweph 102.55518°  astronomy-engine 102.55530°  Δ 0.45"
+  ok  Saturn   sweph 354.68201°  astronomy-engine 354.68125°  Δ 2.74"
+  ok  Ascendant  app(tropical) 4.52441°  horizon-search 4.52726°  Δ 10.27"
+      → sidereal lagna Pisces 10°43'47"
+
+worst planet Δ = 11.26 arcsec
+worst ascendant Δ = 14.84 arcsec
+CROSS-CHECK PASSED
