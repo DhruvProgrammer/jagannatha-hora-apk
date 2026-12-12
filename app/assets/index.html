@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hora — Vedic Astrology</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="boot" class="boot">
+  <div class="boot-glyph">
+    <svg viewBox="0 0 100 100" width="88" height="88" aria-hidden="true">
+      <path d="M50 6 94 50 50 94 6 50Z" fill="none" stroke="url(#g)" stroke-width="2"/>
+      <path d="M6 50H94M50 6V94M28 28 72 72M72 28 28 72" fill="none" stroke="url(#g)" stroke-width="1" opacity=".55"/>
+      <circle cx="50" cy="50" r="9" fill="none" stroke="url(#g)" stroke-width="2"/>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f7e3a1"/><stop offset="1" stop-color="#c9962f"/>
+      </linearGradient></defs>
+    </svg>
+  </div>
+  <div class="boot-title">HORA</div>
+  <div class="boot-sub" id="bootMsg">Starting Swiss Ephemeris…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">Hora</div>
+    <div class="sub" id="chartSubtitle">Vedic chart</div>
+  </div>
+  <button class="icon-btn" id="btnEdit" title="Birth details" aria-label="Birth details">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20h4l10-10-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 6l4 4" stroke="currentColor" stroke-width="1.7"/></svg>
+  </button>
+</header>
+
+<main id="main">
+  <!-- CHART -->
+  <section class="page" id="page-chart">
+    <div class="card summary" id="summaryCard"></div>
+    <div class="seg" id="styleSeg" role="tablist">
+      <button class="seg-btn active" data-style="north">North Indian</button>
+      <button class="seg-btn" data-style="south">South Indian</button>
+    </div>
+    <div class="card chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title" id="vargaTitle">Rasi · D-1</div>
+          <div class="chart-use" id="vargaUse">Body, self, overall life</div>
+        </div>
+        <div class="varga-picker">
+          <select id="vargaSelect" aria-label="Divisional chart"></select>
+        </div>
+      </div>
+      <div id="chartWrap" class="chart-wrap"></div>
+      <div class="legend" id="chartLegend"></div>
+    </div>
+    <div class="card" id="vargaStripCard">
+      <div class="card-title">Divisional strength <span class="hint">sign occupied in each varga</span></div>
+      <div class="strip" id="vargaStrip"></div>
+    </div>
+  </section>
+
+  <!-- PLANETS -->
+  <section class="page hidden" id="page-planets">
+    <div class="card">
+      <div class="card-title">Planetary positions <span class="hint" id="planetsHint"></span></div>
+      <div class="ptable" id="planetTable"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Nakshatra distribution</div>
+      <div id="nakList" class="nak-list"></div>
+    </div>
+  </section>
+
+  <!-- DASHA -->
+  <section class="page hidden" id="page-dasha">
+    <div class="seg" id="dashaSystem" role="tablist" aria-label="Dasha system">
+      <button class="seg-btn active" data-system="vimshottari">Vimshottari</button>
+      <button class="seg-btn" data-system="yogini">Yogini</button>
+    </div>
+    <div class="card now-card" id="dashaNow"></div>
+    <div class="card">
+      <div class="card-title" id="dashaTitle">Vimshottari mahadasha <span class="hint">120-year cycle</span></div>
+      <div id="dashaList" class="dasha-list"></div>
+    </div>
+  </section>
+
+  <!-- ASHTAKAVARGA -->
+  <section class="page hidden" id="page-ashtakavarga">
+    <div class="card">
+      <div class="card-title">Sarvashtakavarga <span class="hint">337 bindus · 12 signs</span></div>
+      <div id="savRow" class="sav-row"></div>
+      <div class="hint" style="margin-top:8px">Combined strength of all seven planets in each sign.
+        28+ is strong, below 25 is weak.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bhinnashtakavarga <span class="hint" id="bavPickHint">tap a planet</span></div>
+      <div class="seg wrap" id="bavPick"></div>
+      <div id="bavGrid" class="av-wrap"></div>
+      <div class="hint" style="margin-top:8px">Bindus each planet receives in a sign, counted from
+        the seven planets and the lagna.</div>
+    </div>
+  </section>
+
+  <!-- PANCHANGA -->
+  <section class="page hidden" id="page-panchanga">
+    <div class="card">
+      <div class="card-title">Panchanga <span class="hint">at birth moment</span></div>
+      <div id="panchangaGrid" class="pgrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Luminaries</div>
+      <div id="luminary" class="pgrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Chart factors</div>
+      <div id="factors" class="pgrid"></div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section class="page hidden" id="page-more">
+    <div class="card">
+      <div class="card-title">Saved charts</div>
+      <div id="savedList" class="saved-list"></div>
+      <button class="btn primary block" id="btnSave">Save current chart</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Settings</div>
+      <label class="field">
+        <span>Ayanamsa</span>
+        <select id="ayanamsaSelect"></select>
+      </label>
+      <div class="kv"><span>Ephemeris</span><b id="ephemerisInfo">Swiss Ephemeris</b></div>
+      <div class="kv"><span>Zodiac</span><b>Sidereal · whole-sign houses</b></div>
+      <label class="field">
+        <span>Lunar node</span>
+        <select id="nodeSelect">
+          <option value="mean">Mean Rahu / Ketu</option>
+          <option value="true">True Rahu / Ketu</option>
+        </select>
+      </label>
+    </div>
+    <div class="card about">
+      <div class="card-title">About</div>
+      <p><b>Hora 1.1</b> — offline Vedic astrology. Feature set informed by a static
+      reverse-engineering study of Jagannatha Hora 8.0; this app is an independent
+      implementation and contains no Jagannatha Hora code or data.</p>
+      <details>
+        <summary>Licenses &amp; data sources</summary>
+        <ul>
+          <li><b>Swiss Ephemeris 2.10</b> (WASM) — AGPL-3.0-or-later, Astrodienst AG.
+              Corresponding source: github.com/aloistr/swisseph and the <code>sweph-wasm</code> package.</li>
+          <li><b>Place database</b> — GeoNames cities5000, CC BY 4.0.</li>
+          <li><b>App code</b> — MIT. Classical Parashara algorithms are traditional/public domain.</li>
+        </ul>
+        <p class="fine">Moshier ephemeris mode: no external data files, valid ~3000 BC–3000 AD,
+        verified against an independent ephemeris to within 15 arcseconds.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab active" data-page="chart">
+    <svg viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12Z"/><path d="M3 12h18M12 3v18M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg><span>Chart</span>
+  </button>
+  <button class="tab" data-page="planets">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/></svg><span>Planets</span>
+  </button>
+  <button class="tab" data-page="dasha">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Dasha</span>
+  </button>
+  <button class="tab" data-page="ashtakavarga">
+    <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg><span>Varga</span>
+  </button>
+  <button class="tab" data-page="panchanga">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span>Panchanga</span>
+  </button>
+  <button class="tab" data-page="more">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span>
+  </button>
+</nav>
+
+<!-- Birth details sheet -->
+<div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
+<div class="sheet hidden" id="birthSheet" role="dialog" aria-label="Birth details">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2>Birth details</h2>
+    <button class="icon-btn" id="btnCloseSheet" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <label class="field"><span>Name</span><input id="fName" type="text" placeholder="Chart name" autocomplete="off"></label>
+    <div class="row2">
+      <label class="field"><span>Date</span><input id="fDate" type="date"></label>
+      <label class="field"><span>Time</span><input id="fTime" type="time" step="1"></label>
+    </div>
+    <label class="field place-field">
+      <span>Place</span>
+      <input id="fPlace" type="text" placeholder="Search 70,029 cities…" autocomplete="off" spellcheck="false">
+      <div class="places hidden" id="placeResults"></div>
+    </label>
+    <div class="row3">
+      <label class="field"><span>Latitude</span><input id="fLat" type="number" step="0.0001" inputmode="decimal"></label>
+      <label class="field"><span>Longitude</span><input id="fLon" type="number" step="0.0001" inputmode="decimal"></label>
+      <label class="field"><span>UTC offset</span><input id="fTz" type="number" step="0.25" inputmode="decimal"></label>
+    </div>
+    <div class="tz-note" id="tzNote"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="btnNow">Now</button>
+      <button class="btn ghost" id="btnSample">Sample</button>
+      <button class="btn primary grow" id="btnCompute">Compute chart</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="vendor/sweph.js"></script>
+<script src="vendor/cities.js"></script>
+<script src="js/vedic.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
