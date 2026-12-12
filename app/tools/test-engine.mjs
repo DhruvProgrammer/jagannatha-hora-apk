@@ -60,6 +60,33 @@ check("navamsa of 0°00' Aries = Aries", V.vargaSign(0.0001, 9) === 0);
 check("navamsa of 3°20' Aries = Taurus", V.vargaSign(3.3334, 9) === 1);
 check("D30 uses unequal 5/5/7/5/8 parts", V.vargaSign(4.9, 30) === 0 && V.vargaSign(5.1, 30) === 10 && V.vargaSign(29.9, 30) === 6);
 
+/* 5b. D-5 Panchamsa: odd signs → Ar Aq Sg Ge Li, even → Ta Vi Pi Cp Sc */
+check("D5 odd sign parts", [1, 7, 13, 19, 25].every((d, i) => V.vargaSign(d, 5) === [0, 10, 8, 2, 6][i]));
+check("D5 even sign parts", [31, 37, 43, 49, 55].every((d, i) => V.vargaSign(d, 5) === [1, 5, 11, 9, 7][i]));
+check("D5 never lands in Cancer or Leo", Array.from({ length: 720 }, (_, i) => V.vargaSign(i / 2, 5)).every((s) => s !== 3 && s !== 4));
+
+/* 5c. D-11 Rudramsa: textbook example - Mercury 11° Ge → Ge, Jupiter 19° Sc → Pi */
+check("D11 Mercury 11° Gemini → Gemini", V.vargaSign(60 + 11, 11) === 2);
+check("D11 Jupiter 19° Scorpio → Pisces", V.vargaSign(210 + 19, 11) === 11);
+check("D11 counts backwards from Aries as the start sign",
+  V.vargaSign(0.1, 11) === 0 && V.vargaSign(30.1, 11) === 11 && V.vargaSign(60.1, 11) === 10);
+
+/* 5d. D-81 Nava-Navamsa = navamsa applied twice */
+const navamsaTwice = (lon) => {
+  const s = Math.floor(lon / 30) % 12, d = lon - s * 30;
+  const p9 = Math.floor(d / (30 / 9));
+  const v9 = (s * 9 + p9) % 12;
+  const rem = d - p9 * (30 / 9);
+  const expanded = v9 * 30 + rem * 9;
+  const s2 = Math.floor(expanded / 30) % 12, d2 = expanded - s2 * 30;
+  return (s2 * 9 + Math.floor(d2 / (30 / 9))) % 12;
+};
+let d81Mismatch = null;
+for (let lon = 0.01; lon < 360; lon += 0.37) {
+  if (V.vargaSign(lon, 81) !== navamsaTwice(lon)) { d81Mismatch = lon; break; }
+}
+check("D81 equals the navamsa of the navamsa for every tested longitude", d81Mismatch === null, d81Mismatch === null ? "" : "first mismatch at " + d81Mismatch.toFixed(2) + "°");
+
 /* 6. Vimshottari arithmetic */
 const d = gandhi.dasha;
 const total = d.periods.reduce((s, p) => s + p.years, 0);
@@ -82,11 +109,20 @@ check("JD → local date round trip", rt.year === 1869 && rt.month === 10 && rt.
 
 /* 9. Ayanamsa switching actually changes positions */
 const before = byKey.Su.lon;
-V.setAyanamsa(2); // Raman
+const ramanId = V.AYANAMSAS.find((a) => a.name === "Raman").id;
+V.setAyanamsa(ramanId); // Raman
 const raman = V.computeChart(gandhi.input);
 V.setAyanamsa(1);
 check("switching ayanamsa shifts longitudes", Math.abs(raman.bodies.find((b) => b.key === "Su").lon - before) > 0.5,
   "Δ=" + (before - raman.bodies.find((b) => b.key === "Su").lon).toFixed(4) + "°");
+check("ayanamsa ids are unique", new Set(V.AYANAMSAS.map((a) => a.id)).size === V.AYANAMSAS.length, V.AYANAMSAS.length + " options");
+check("every ayanamsa label resolves to a real Swiss Ephemeris mode",
+  V.AYANAMSAS.every((a) => Number.isInteger(a.id) && a.id >= 0));
+check("KP label is bound to the KP constant",
+  V.AYANAMSAS.find((a) => a.name.includes("Krishnamurti")).id === swe.SE_SIDM_KRISHNAMURTI);
+check("True Chitra label is bound to the True Chitra constant",
+  V.AYANAMSAS.find((a) => a.name === "True Chitra").id === swe.SE_SIDM_TRUE_CITRA);
+check("default ayanamsa is Lahiri", V.ayanamsaId === swe.SE_SIDM_LAHIRI);
 
 /* 10. Ashtakavarga — classical invariants (independent of any chart) */
 const av = V.ashtakavarga(gandhi);
