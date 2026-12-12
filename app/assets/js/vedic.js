@@ -1,0 +1,512 @@
+/* Hora — Vedic astrology engine.
+ *
+ * Ephemeris: Swiss Ephemeris (WASM), Moshier mode — no data files required.
+ * Sidereal zodiac via swe_set_sid_mode(), default Lahiri (Chitrapaksha), the
+ * same ayanamsa family Jagannatha Hora defaults to.
+ *
+ * All algorithms here are the classical Parashara rules (public-domain
+ * traditional astrology); no code or data from Jagannatha Hora is used.
+ */
+(function (global) {
+  "use strict";
+
+  /* ------------------------------------------------------------- tables --- */
+  const SIGNS = [
+    { en: "Aries", sa: "Mesha", ab: "Ar", glyph: "♈", lord: "Ma", element: "Fire", mode: "Movable" },
+    { en: "Taurus", sa: "Vrishabha", ab: "Ta", glyph: "♉", lord: "Ve", element: "Earth", mode: "Fixed" },
+    { en: "Gemini", sa: "Mithuna", ab: "Ge", glyph: "♊", lord: "Me", element: "Air", mode: "Dual" },
+    { en: "Cancer", sa: "Karka", ab: "Cn", glyph: "♋", lord: "Mo", element: "Water", mode: "Movable" },
+    { en: "Leo", sa: "Simha", ab: "Le", glyph: "♌", lord: "Su", element: "Fire", mode: "Fixed" },
+    { en: "Virgo", sa: "Kanya", ab: "Vi", glyph: "♍", lord: "Me", element: "Earth", mode: "Dual" },
+    { en: "Libra", sa: "Tula", ab: "Li", glyph: "♎", lord: "Ve", element: "Air", mode: "Movable" },
+    { en: "Scorpio", sa: "Vrischika", ab: "Sc", glyph: "♏", lord: "Ma", element: "Water", mode: "Fixed" },
+    { en: "Sagittarius", sa: "Dhanu", ab: "Sg", glyph: "♐", lord: "Ju", element: "Fire", mode: "Dual" },
+    { en: "Capricorn", sa: "Makara", ab: "Cp", glyph: "♑", lord: "Sa", element: "Earth", mode: "Movable" },
+    { en: "Aquarius", sa: "Kumbha", ab: "Aq", glyph: "♒", lord: "Sa", element: "Air", mode: "Fixed" },
+    { en: "Pisces", sa: "Meena", ab: "Pi", glyph: "♓", lord: "Ju", element: "Water", mode: "Dual" }
+  ];
+
+  const PLANETS = [
+    { key: "As", name: "Ascendant", ab: "As", glyph: "⬆", se: null, color: "#f5d68a" },
+    { key: "Su", name: "Sun", ab: "Su", glyph: "☉", se: 0, color: "#ffb454" },
+    { key: "Mo", name: "Moon", ab: "Mo", glyph: "☽", se: 1, color: "#cfe3ff" },
+    { key: "Ma", name: "Mars", ab: "Ma", glyph: "♂", se: 4, color: "#ff6b6b" },
+    { key: "Me", name: "Mercury", ab: "Me", glyph: "☿", se: 2, color: "#7ee08a" },
+    { key: "Ju", name: "Jupiter", ab: "Ju", glyph: "♃", se: 5, color: "#ffd97d" },
+    { key: "Ve", name: "Venus", ab: "Ve", glyph: "♀", se: 3, color: "#ff9ee0" },
+    { key: "Sa", name: "Saturn", ab: "Sa", glyph: "♄", se: 6, color: "#9aa7ff" },
+    { key: "Ra", name: "Rahu", ab: "Ra", glyph: "☊", se: 10, color: "#b39ddb" },
+    { key: "Ke", name: "Ketu", ab: "Ke", glyph: "☋", se: null, color: "#8d9bb5" }
+  ];
+
+  const NAKSHATRAS = [
+    ["Ashwini", "Ke"], ["Bharani", "Ve"], ["Krittika", "Su"], ["Rohini", "Mo"],
+    ["Mrigashira", "Ma"], ["Ardra", "Ra"], ["Punarvasu", "Ju"], ["Pushya", "Sa"],
+    ["Ashlesha", "Me"], ["Magha", "Ke"], ["Purva Phalguni", "Ve"], ["Uttara Phalguni", "Su"],
+    ["Hasta", "Mo"], ["Chitra", "Ma"], ["Swati", "Ra"], ["Vishakha", "Ju"],
+    ["Anuradha", "Sa"], ["Jyeshtha", "Me"], ["Mula", "Ke"], ["Purva Ashadha", "Ve"],
+    ["Uttara Ashadha", "Su"], ["Shravana", "Mo"], ["Dhanishta", "Ma"], ["Shatabhisha", "Ra"],
+    ["Purva Bhadrapada", "Ju"], ["Uttara Bhadrapada", "Sa"], ["Revati", "Me"]
+  ].map(([name, lord], i) => ({ index: i, name, lord }));
+
+  // Vimshottari: 120-year cycle
+  const DASHA_ORDER = ["Ke", "Ve", "Su", "Mo", "Ma", "Ra", "Ju", "Sa", "Me"];
+  const DASHA_YEARS = { Ke: 7, Ve: 20, Su: 6, Mo: 10, Ma: 7, Ra: 18, Ju: 16, Sa: 19, Me: 17 };
+  const DASHA_TOTAL = 120;
+  const YEAR_DAYS = 365.2425; // Gregorian mean year, as used for dasha lengths
+
+  const TITHIS = [
+    "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami",
+    "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima"
+  ];
+  const KRISHNA_LAST = "Amavasya";
+  const YOGAS = [
+    "Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma",
+    "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra",
+    "Siddhi", "Vyatipata", "Variyana", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha",
+    "Shukla", "Brahma", "Indra", "Vaidhriti"
+  ];
+  const KARANAS = [
+    "Kimstughna", "Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti",
+    "Shakuni", "Chatushpada", "Naga"
+  ];
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const VARA_LORD = ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa"];
+
+  // Exaltation (sign index, deep-exaltation degree); debilitation is 6 signs on.
+  const EXALT = { Su: [0, 10], Mo: [1, 3], Ma: [9, 28], Me: [5, 15], Ju: [3, 5], Ve: [11, 27], Sa: [6, 20] };
+  const OWN = {
+    Su: [4], Mo: [3], Ma: [0, 7], Me: [2, 5], Ju: [8, 11], Ve: [1, 6], Sa: [9, 10]
+  };
+  const MOOLATRIKONA = { Su: [4, 0, 20], Mo: [1, 4, 20], Ma: [0, 0, 12], Me: [5, 16, 20], Ju: [8, 0, 10], Ve: [6, 0, 5], Sa: [10, 0, 20] };
+
+  const AYANAMSAS = [
+    { id: 1, name: "Lahiri (Chitrapaksha)" },
+    { id: 3, name: "Krishnamurti (KP)" },
+    { id: 0, name: "Fagan / Bradley" },
+    { id: 2, name: "Raman" },
+    { id: 5, name: "Yukteshwar" },
+    { id: 14, name: "True Chitra" },
+    { id: 27, name: "True Revati" }
+  ];
+
+  /* ------------------------------------------------------------- vargas --- */
+  const modeOf = (s) => SIGNS[s].mode;
+  const elemOf = (s) => SIGNS[s].element;
+  const ELEM_START = { Fire: 0, Earth: 9, Air: 6, Water: 3 };
+  const MODE_START = { Movable: 0, Fixed: 4, Dual: 8 };
+
+  const VARGAS = [
+    { n: 1, name: "Rasi", sa: "D-1", use: "Body, self, overall life" },
+    { n: 2, name: "Hora", sa: "D-2", use: "Wealth, sustenance" },
+    { n: 3, name: "Drekkana", sa: "D-3", use: "Siblings, courage" },
+    { n: 4, name: "Chaturthamsa", sa: "D-4", use: "Home, property, fortune" },
+    { n: 6, name: "Shashtamsa", sa: "D-6", use: "Health, disputes" },
+    { n: 7, name: "Saptamsa", sa: "D-7", use: "Children, creativity" },
+    { n: 8, name: "Ashtamsa", sa: "D-8", use: "Longevity, upheavals" },
+    { n: 9, name: "Navamsa", sa: "D-9", use: "Spouse, dharma, inner strength" },
+    { n: 10, name: "Dasamsa", sa: "D-10", use: "Career, status" },
+    { n: 12, name: "Dwadasamsa", sa: "D-12", use: "Parents, ancestry" },
+    { n: 16, name: "Shodasamsa", sa: "D-16", use: "Vehicles, comforts" },
+    { n: 20, name: "Vimsamsa", sa: "D-20", use: "Worship, spiritual practice" },
+    { n: 24, name: "Siddhamsa", sa: "D-24", use: "Learning, scholarship" },
+    { n: 27, name: "Bhamsa", sa: "D-27", use: "Strengths, weaknesses" },
+    { n: 30, name: "Trimsamsa", sa: "D-30", use: "Misfortunes, health risks" },
+    { n: 40, name: "Khavedamsa", sa: "D-40", use: "Maternal legacy" },
+    { n: 45, name: "Akshavedamsa", sa: "D-45", use: "Paternal legacy, character" },
+    { n: 60, name: "Shashtyamsa", sa: "D-60", use: "Karma, final verdict" }
+  ];
+
+  function vargaSign(lon, n) {
+    const s = Math.floor(lon / 30) % 12;
+    const d = lon - s * 30;
+    const odd = s % 2 === 0; // Aries.. = odd-numbered signs (1,3,5..)
+    const part = Math.floor(d / (30 / n));
+    switch (n) {
+      case 1: return s;
+      case 2: { // Parashara hora: Sun/Moon halves
+        const sunHora = odd ? part === 0 : part === 1;
+        return sunHora ? 4 : 3; // Leo : Cancer
+      }
+      case 3: return (s + [0, 4, 8][part]) % 12;
+      case 4: return (s + [0, 3, 6, 9][part]) % 12;
+      case 6: return (s + part) % 12;
+      case 7: return (s + part + (odd ? 0 : 6)) % 12;
+      case 8: return (MODE_START[modeOf(s)] + part) % 12;
+      case 9: return (s * 9 + part) % 12;
+      case 10: return (s + part + (odd ? 0 : 8)) % 12;
+      case 12: return (s + part) % 12;
+      case 16: return (MODE_START[modeOf(s)] + part) % 12;
+      case 20: return (({ Movable: 0, Fixed: 8, Dual: 4 })[modeOf(s)] + part) % 12;
+      case 24: return ((odd ? 4 : 3) + part) % 12;
+      case 27: return (ELEM_START[elemOf(s)] + part) % 12;
+      case 30: { // unequal 5/5/7/5/8 divisions
+        const oddMap = [[5, 0], [10, 10], [17, 8], [22, 2], [30, 6]];
+        const evenMap = [[5, 1], [10, 5], [17, 11], [22, 9], [30, 7]];
+        const map = odd ? oddMap : evenMap;
+        for (const [limit, sign] of map) if (d < limit) return sign;
+        return map[map.length - 1][1];
+      }
+      case 40: return ((odd ? 0 : 6) + part) % 12;
+      case 45: return (MODE_START[modeOf(s)] + part) % 12;
+      case 60: return (s + part) % 12;
+      default: return (s + part) % 12;
+    }
+  }
+
+  /* -------------------------------------------------------------- engine --- */
+  let swe = null;
+  let sidMode = 1;
+  let nodeMode = "mean"; // "mean" (SE_MEAN_NODE=10) | "true" (SE_TRUE_NODE=11)
+  const FLAGS = () => swe.SEFLG_MOSEPH | swe.SEFLG_SPEED | swe.SEFLG_SIDEREAL;
+
+  async function init() {
+    if (swe) return swe;
+    swe = await global.SwephLoader.load();
+    swe.swe_set_sid_mode(sidMode, 0, 0);
+    return swe;
+  }
+
+  function setAyanamsa(id) {
+    sidMode = id;
+    if (swe) swe.swe_set_sid_mode(id, 0, 0);
+  }
+
+  function setNodeMode(mode) { nodeMode = mode === "true" ? "true" : "mean"; }
+
+  const norm360 = (x) => ((x % 360) + 360) % 360;
+
+  function nakshatraOf(lon) {
+    const span = 360 / 27;
+    const i = Math.floor(norm360(lon) / span);
+    const within = norm360(lon) - i * span;
+    const pada = Math.floor(within / (span / 4)) + 1;
+    return { ...NAKSHATRAS[i], pada, elapsed: within / span };
+  }
+
+  function dignityOf(key, lon) {
+    const s = Math.floor(lon / 30) % 12;
+    const d = lon - s * 30;
+    if (EXALT[key]) {
+      if (EXALT[key][0] === s) return "Exalted";
+      if ((EXALT[key][0] + 6) % 12 === s) return "Debilitated";
+    }
+    if (MOOLATRIKONA[key]) {
+      const [ms, a, b] = MOOLATRIKONA[key];
+      if (ms === s && d >= a && d < b) return "Moolatrikona";
+    }
+    if (OWN[key] && OWN[key].includes(s)) return "Own sign";
+    return "";
+  }
+
+  function dms(deg, showSeconds) {
+    const d = Math.floor(deg);
+    const mFull = (deg - d) * 60;
+    const m = Math.floor(mFull);
+    const s = Math.round((mFull - m) * 60);
+    if (s === 60) return `${d}°${String(m + 1).padStart(2, "0")}'00"`;
+    return showSeconds === false
+      ? `${d}°${String(m).padStart(2, "0")}'`
+      : `${d}°${String(m).padStart(2, "0")}'${String(s).padStart(2, "0")}"`;
+  }
+
+  /** Julian day (UT) for a local wall-clock birth moment. */
+  function julianDayUT(y, m, d, hoursLocal, tzHours) {
+    return swe.swe_julday(y, m, d, hoursLocal - tzHours, 1);
+  }
+
+  function jdToDate(jd, tzHours) {
+    const r = swe.swe_revjul(jd + tzHours / 24, 1);
+    let hh = r.hour;
+    let h = Math.floor(hh);
+    let mi = Math.floor((hh - h) * 60);
+    let ss = Math.round(((hh - h) * 60 - mi) * 60);
+    if (ss >= 60) { ss -= 60; mi += 1; }
+    if (mi >= 60) { mi -= 60; h += 1; }
+    return { year: r.year, month: r.month, day: r.day, hour: h % 24, minute: mi, second: ss };
+  }
+
+  function fmtDate(o) {
+    const mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][o.month - 1];
+    return `${String(o.day).padStart(2, "0")} ${mo} ${o.year}`;
+  }
+  function fmtDateTime(o) {
+    return `${fmtDate(o)} · ${String(o.hour).padStart(2, "0")}:${String(o.minute).padStart(2, "0")}`;
+  }
+
+  /**
+   * Full chart. `input` = {year, month, day, hour, minute, second, lat, lon, tzHours, name, place}
+   */
+  function computeChart(input) {
+    if (!swe) throw new Error("engine not initialised");
+    const hoursLocal = input.hour + input.minute / 60 + (input.second || 0) / 3600;
+    const jd = julianDayUT(input.year, input.month, input.day, hoursLocal, input.tzHours);
+    const ayanamsa = swe.swe_get_ayanamsa_ut(jd);
+
+    const raw = swe.swe_houses_ex(jd, FLAGS(), input.lat, input.lon, "W");
+    const hd = raw && raw.data ? raw.data : raw;
+    const ascmc = hd.ascmc || hd.ascmcArray || [];
+    // SEFLG_SIDEREAL is set, so swe_houses_ex already returns sidereal angles.
+    const ascSid = norm360(ascmc[0]);
+    const mcSid = norm360(ascmc[1]);
+    const ascSign = Math.floor(ascSid / 30);
+
+    const bodies = [];
+    for (const p of PLANETS) {
+      let lon, speed = 0, lat = 0, dist = 0;
+      if (p.key === "As") { lon = ascSid; }
+      else if (p.key === "Ke") {
+        const ra = bodies.find((b) => b.key === "Ra");
+        lon = norm360(ra.lon + 180); speed = ra.speed;
+      } else {
+        const seId = p.key === "Ra" ? (nodeMode === "true" ? 11 : 10) : p.se;
+        const r = swe.swe_calc_ut(jd, seId, FLAGS());
+        // The WASM wrapper returns the raw 6-double array:
+        // [longitude, latitude, distance, lonSpeed, latSpeed, distSpeed]
+        if (Array.isArray(r)) {
+          lon = r[0]; lat = r[1]; dist = r[2]; speed = r[3];
+        } else {
+          lon = r.longitude; lat = r.latitude; dist = r.distance; speed = r.longitudeSpeed;
+        }
+        lon = norm360(lon);
+      }
+      const sign = Math.floor(lon / 30) % 12;
+      const degInSign = lon - sign * 30;
+      const nak = nakshatraOf(lon);
+      bodies.push({
+        key: p.key, name: p.name, ab: p.ab, glyph: p.glyph, color: p.color,
+        lon, sign, degInSign, speed, lat, dist,
+        retro: p.key !== "As" && p.key !== "Ra" && p.key !== "Ke" && speed < 0,
+        house: p.key === "As" ? 1 : ((sign - ascSign + 12) % 12) + 1,
+        nakshatra: nak.name, nakIndex: nak.index, pada: nak.pada, nakLord: nak.lord,
+        dignity: dignityOf(p.key, lon),
+        vargas: VARGAS.reduce((acc, v) => { acc[v.n] = vargaSign(lon, v.n); return acc; }, {})
+      });
+    }
+
+    const sun = bodies.find((b) => b.key === "Su");
+    const moon = bodies.find((b) => b.key === "Mo");
+
+    return {
+      input, jd, ayanamsa, nodeMode, ayanamsaName: (AYANAMSAS.find((a) => a.id === sidMode) || {}).name || "custom",
+      ascSid, ascSign, mcSid, bodies,
+      houses: Array.from({ length: 12 }, (_, i) => (ascSign + i) % 12),
+      panchanga: panchangaOf(sun.lon, moon.lon, jd, input.tzHours),
+      dasha: vimshottari(moon.lon, jd),
+      weekday: WEEKDAYS[swe.swe_day_of_week(jd)],
+      varaLord: VARA_LORD[swe.swe_day_of_week(jd)]
+    };
+  }
+
+  function panchangaOf(sunLon, moonLon, jd, tzHours) {
+    const diff = norm360(moonLon - sunLon);
+    const tithiIdx = Math.floor(diff / 12);
+    const paksha = tithiIdx < 15 ? "Shukla" : "Krishna";
+    const n = tithiIdx % 15;
+    const tithiName = tithiIdx === 29 ? KRISHNA_LAST : TITHIS[n];
+    const yogaIdx = Math.floor(norm360(sunLon + moonLon) / (360 / 27));
+    const karanaIdx = Math.floor(diff / 6);
+    const karanaName = karanaIdx === 0 ? KARANAS[0]
+      : karanaIdx >= 57 ? KARANAS[8 + (karanaIdx - 57)]
+      : KARANAS[1 + ((karanaIdx - 1) % 7)];
+    const wd = swe.swe_day_of_week(jd + tzHours / 24);
+    return {
+      tithi: `${paksha} ${tithiName}`, tithiIndex: tithiIdx + 1, paksha,
+      tithiElapsed: (diff % 12) / 12,
+      nakshatra: nakshatraOf(moonLon).name,
+      nakshatraPada: nakshatraOf(moonLon).pada,
+      yoga: YOGAS[yogaIdx],
+      karana: karanaName,
+      vara: WEEKDAYS[wd], varaLord: VARA_LORD[wd],
+      moonSunAngle: diff
+    };
+  }
+
+  /** Vimshottari mahadasha + antardasha from the Moon's nakshatra. */
+  function vimshottari(moonLon, jdBirth) {
+    const nak = nakshatraOf(moonLon);
+    const startLord = nak.lord;
+    const startIdx = DASHA_ORDER.indexOf(startLord);
+    const balanceYears = (1 - nak.elapsed) * DASHA_YEARS[startLord];
+    const firstStart = jdBirth - (nak.elapsed * DASHA_YEARS[startLord]) * YEAR_DAYS;
+
+    const periods = [];
+    let cursor = firstStart;
+    for (let i = 0; i < 9; i++) {
+      const lord = DASHA_ORDER[(startIdx + i) % 9];
+      const years = DASHA_YEARS[lord];
+      const start = cursor;
+      const end = start + years * YEAR_DAYS;
+      const antar = [];
+      let ac = start;
+      const li = DASHA_ORDER.indexOf(lord);
+      for (let j = 0; j < 9; j++) {
+        const al = DASHA_ORDER[(li + j) % 9];
+        const ay = (years * DASHA_YEARS[al]) / DASHA_TOTAL;
+        antar.push({ lord: al, start: ac, end: ac + ay * YEAR_DAYS, years: ay });
+        ac += ay * YEAR_DAYS;
+      }
+      periods.push({
+        lord, years, start, end, antar,
+        atBirth: i === 0, balanceYears: i === 0 ? balanceYears : years
+      });
+      cursor = end;
+    }
+    return { startLord, balanceYears, balanceLord: startLord, nakshatra: nak.name, pada: nak.pada, periods };
+  }
+
+  function findCurrentDasha(chart, jdNow) {
+    const dasha = chart.dasha;
+    const md = dasha.periods.find((p) => jdNow >= p.start && jdNow < p.end);
+    if (!md) return null;
+    const ad = md.antar.find((p) => jdNow >= p.start && jdNow < p.end);
+    const pd = ad ? (() => {
+      if (dasha.system === "yogini") {
+        const li = YOGINIS.findIndex((y) => y.lord === ad.lord);
+        let c = ad.start;
+        for (let k = 0; k < 8; k++) {
+          const y = YOGINIS[(li + k) % 8];
+          const yrs = (ad.years * y.years) / 36;
+          const e = c + yrs * YEAR_DAYS;
+          if (jdNow >= c && jdNow < e) return { lord: y.lord, name: y.name, start: c, end: e };
+          c = e;
+        }
+        return null;
+      }
+      const li = DASHA_ORDER.indexOf(ad.lord);
+      let c = ad.start;
+      for (let k = 0; k < 9; k++) {
+        const l = DASHA_ORDER[(li + k) % 9];
+        const yrs = (ad.years * DASHA_YEARS[l]) / DASHA_TOTAL;
+        const e = c + yrs * YEAR_DAYS;
+        if (jdNow >= c && jdNow < e) return { lord: l, start: c, end: e };
+        c = e;
+      }
+      return null;
+    })() : null;
+    return { md, ad, pd };
+  }
+
+  /* ------------------------------------------------- ashtakavarga --- */
+  /* Bhinnashtakavarga: for each of the 7 planets, the houses (counted from
+   * each of 8 reference points) that contribute a bindu. Classical BPHS tables.
+   * Reference order: Su, Mo, Ma, Me, Ju, Ve, Sa, As (lagna).
+   * Invariant: each planet's total is fixed, and all 7 sum to 337. */
+  const AV_REF = ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "As"];
+  const AV_TABLES = {
+    Su: { Su: [1, 2, 4, 7, 8, 9, 10, 11], Mo: [3, 6, 10, 11], Ma: [1, 2, 4, 7, 8, 9, 10, 11],
+          Me: [3, 5, 6, 9, 10, 11, 12], Ju: [5, 6, 9, 11], Ve: [6, 7, 12],
+          Sa: [1, 2, 4, 7, 8, 9, 10, 11], As: [3, 4, 6, 10, 11, 12] },
+    Mo: { Su: [3, 6, 7, 8, 10, 11], Mo: [1, 3, 6, 7, 10, 11], Ma: [2, 3, 5, 6, 9, 10, 11],
+          Me: [1, 3, 4, 5, 7, 8, 10, 11], Ju: [1, 4, 7, 8, 10, 11, 12], Ve: [3, 4, 5, 7, 9, 10, 11],
+          Sa: [3, 5, 6, 11], As: [3, 6, 10, 11] },
+    Ma: { Su: [3, 5, 6, 10, 11], Mo: [3, 6, 11], Ma: [1, 2, 4, 7, 8, 10, 11],
+          Me: [3, 5, 6, 11], Ju: [6, 10, 11, 12], Ve: [6, 8, 11, 12],
+          Sa: [1, 4, 7, 8, 9, 10, 11], As: [1, 3, 6, 10, 11] },
+    Me: { Su: [5, 6, 9, 11, 12], Mo: [2, 4, 6, 8, 10, 11], Ma: [1, 2, 4, 7, 8, 9, 10, 11],
+          Me: [1, 3, 5, 6, 9, 10, 11, 12], Ju: [6, 8, 11, 12], Ve: [1, 2, 3, 4, 5, 8, 9, 11],
+          Sa: [1, 2, 4, 7, 8, 9, 10, 11], As: [1, 2, 4, 6, 8, 10, 11] },
+    Ju: { Su: [1, 2, 3, 4, 7, 8, 9, 10, 11], Mo: [2, 5, 7, 9, 11], Ma: [1, 2, 4, 7, 8, 10, 11],
+          Me: [1, 2, 4, 5, 6, 9, 10, 11], Ju: [1, 2, 3, 4, 7, 8, 10, 11], Ve: [2, 5, 6, 9, 10, 11],
+          Sa: [3, 5, 6, 12], As: [1, 2, 4, 5, 6, 7, 9, 10, 11] },
+    Ve: { Su: [8, 11, 12], Mo: [1, 2, 3, 4, 5, 8, 9, 11, 12], Ma: [3, 5, 6, 9, 11, 12],
+          Me: [3, 5, 6, 9, 11], Ju: [5, 8, 9, 10, 11], Ve: [1, 2, 3, 4, 5, 8, 9, 10, 11],
+          Sa: [3, 4, 5, 8, 9, 10, 11], As: [1, 2, 3, 4, 5, 8, 9, 11] },
+    Sa: { Su: [1, 2, 4, 7, 8, 10, 11], Mo: [3, 6, 11], Ma: [3, 5, 6, 10, 11, 12],
+          Me: [6, 8, 9, 10, 11, 12], Ju: [5, 6, 11, 12], Ve: [6, 11, 12],
+          Sa: [3, 5, 6, 11], As: [1, 3, 4, 6, 10, 11] }
+  };
+  const AV_EXPECTED_TOTAL = { Su: 48, Mo: 49, Ma: 39, Me: 54, Ju: 56, Ve: 52, Sa: 39 };
+
+  /** Bhinnashtakavarga for all 7 planets + Sarvashtakavarga, by sign index. */
+  function ashtakavarga(chart) {
+    const pos = {};
+    for (const b of chart.bodies) pos[b.key] = b.sign;
+    const bhinna = {};
+    for (const planet of Object.keys(AV_TABLES)) {
+      const points = new Array(12).fill(0);
+      const detail = {};
+      for (const ref of AV_REF) {
+        const from = pos[ref];
+        const row = new Array(12).fill(0);
+        for (const h of AV_TABLES[planet][ref]) {
+          const sign = (from + h - 1) % 12;
+          points[sign] += 1;
+          row[sign] = 1;
+        }
+        detail[ref] = row;
+      }
+      bhinna[planet] = { points, detail, total: points.reduce((a, b) => a + b, 0) };
+    }
+    const sarva = new Array(12).fill(0);
+    for (const p of Object.keys(bhinna)) bhinna[p].points.forEach((v, i) => { sarva[i] += v; });
+    return {
+      bhinna, sarva,
+      sarvaTotal: sarva.reduce((a, b) => a + b, 0),
+      referenceOrder: AV_REF,
+      expectedTotals: AV_EXPECTED_TOTAL
+    };
+  }
+
+  /* ---------------------------------------------------- yogini dasa --- */
+  /* 36-year cycle of 8 yoginis. Start: (nakshatra number + 3) mod 8. */
+  const YOGINIS = [
+    { name: "Mangala", lord: "Mo", years: 1 },
+    { name: "Pingala", lord: "Su", years: 2 },
+    { name: "Dhanya", lord: "Ju", years: 3 },
+    { name: "Bhramari", lord: "Ma", years: 4 },
+    { name: "Bhadrika", lord: "Me", years: 5 },
+    { name: "Ulka", lord: "Sa", years: 6 },
+    { name: "Siddha", lord: "Ve", years: 7 },
+    { name: "Sankata", lord: "Ra", years: 8 }
+  ];
+
+  function yoginiDasha(moonLon, jdBirth) {
+    const nak = nakshatraOf(moonLon);
+    const startIdx = (nak.index + 1 + 3) % 8; // 1-based nakshatra number + 3
+    const first = YOGINIS[startIdx];
+    const firstStart = jdBirth - nak.elapsed * first.years * YEAR_DAYS;
+    const periods = [];
+    let cursor = firstStart;
+    // One 36-year cycle rarely reaches the present day, so emit 3 cycles
+    // (108 years) — the same coverage convention Vimshottari's 120 gives.
+    const CYCLES = 3;
+    for (let cyc = 0; cyc < CYCLES * 8; cyc++) {
+      const i = cyc % 8;
+      const y = YOGINIS[(startIdx + i) % 8];
+      const start = cursor, end = start + y.years * YEAR_DAYS;
+      const antar = [];
+      let ac = start;
+      const li = YOGINIS.findIndex((x) => x.name === y.name);
+      for (let j = 0; j < 8; j++) {
+        const a = YOGINIS[(li + j) % 8];
+        const ay = (y.years * a.years) / 36;
+        antar.push({ lord: a.lord, name: a.name, start: ac, end: ac + ay * YEAR_DAYS, years: ay });
+        ac += ay * YEAR_DAYS;
+      }
+      periods.push({
+        name: y.name, lord: y.lord, years: y.years, start, end, antar,
+        cycle: Math.floor(cyc / 8) + 1,
+        atBirth: cyc === 0, balanceYears: cyc === 0 ? (1 - nak.elapsed) * y.years : y.years
+      });
+      cursor = end;
+    }
+    return { system: "yogini", cycle: 36, cycles: CYCLES, startLord: first.lord, startName: first.name,
+             nakshatra: nak.name, pada: nak.pada, balanceYears: (1 - nak.elapsed) * first.years,
+             balanceLord: first.lord, periods };
+  }
+
+  const api = {
+    init, setAyanamsa, setNodeMode, computeChart, vimshottari, yoginiDasha, findCurrentDasha,
+    panchangaOf, ashtakavarga, vargaSign, nakshatraOf, dignityOf, julianDayUT, jdToDate,
+    fmtDate, fmtDateTime, dms, norm360,
+    SIGNS, PLANETS, NAKSHATRAS, VARGAS, AYANAMSAS, DASHA_ORDER, DASHA_YEARS, WEEKDAYS,
+    YOGINIS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
+    get engine() { return swe; },
+    get ayanamsaId() { return sidMode; },
+    get nodeMode() { return nodeMode; }
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.Vedic = api;
+})(typeof window !== "undefined" ? window : globalThis);
