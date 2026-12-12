@@ -1,0 +1,12 @@
+########## REA ##########
+
+==> 4/5 launcher
+/usr/local/bin/rea -> /tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/bin/rea
+
+==> 5/5 source clone (docs, bridges, examples)
+fatal: destination path '/tmp/arena/tenants/4b70b137-29eb-4bdd-b479-f267796e588e/sessions/5d741f67-9823-53f7-8534-4886219da444/workspace/rea' already exists and is not an empty directory.
+########## CHROME ##########
+Processing triggers for dbus (1.14.10-1~deb12u1) ...
+Setting up at-spi2-core (2.46.0-5) ...
+chrome bytes 208062943
+Google Chrome for Testing 158.0.8127.36 
