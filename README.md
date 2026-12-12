@@ -30,7 +30,7 @@ Or copy the file to the phone and open it with "install unknown apps" allowed. T
 ## Features
 
 - **Chart** — North Indian (diamond) and South Indian (grid) layouts, 21 divisional charts D-1…D-81 with classical Parashara rules (including the unequal D-30 divisions), plus a varga strip showing the lagna in every division.
-- **Planets** — all 10 bodies with sign, exact D°M′S″, nakshatra + pada + lord, whole-sign house, retrograde flag and dignity (exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart.
+- **Planets** — all 10 bodies with sign, exact D°M′S″, nakshatra + pada + lord, whole-sign house, retrograde flag and dignity (exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart and the 11 classical upagrahas.
 - **Dasha** — Vimshottari (120-year cycle, with dasha-sesham at birth) and Yogini (36-year cycle, shown over 3 cycles), both with expandable antardashas and a live "running now" panel (mahadasha / antardasha / pratyantardasha).
 - **Ashtakavarga** — Sarvashtakavarga as a 12-sign heat map (the classical 337-bindu total) and Bhinnashtakavarga for each planet, with the full 8 × 12 contributor matrix.
 - **Panchanga** — tithi (paksha + % elapsed), nakshatra, yoga, karana, vara and its lord, luminary speeds, ayanamsa and Julian day.
