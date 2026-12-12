@@ -29,8 +29,8 @@ self-signed debug-style key — fine for sideloading, **not** for Play Store dis
 
 ## Features
 
-**Chart tab** — North Indian (diamond) and South Indian (grid) layouts, switchable; 18 divisional
-charts D-1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60 with classical Parashara
+**Chart tab** — North Indian (diamond) and South Indian (grid) layouts, switchable; 21 divisional
+charts D-1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81 with classical Parashara
 rules (including the unequal 5/5/7/5/8 D-30 divisions); a varga strip showing the lagna's sign in
 every division; tap a planet to see its sign across all vargas.
 
@@ -55,8 +55,9 @@ with column totals.
 **Panchanga tab** — tithi (with paksha and % elapsed), nakshatra, yoga, karana, vara and its lord;
 luminary speeds; exaltation/debilitation/retrograde summary; ayanamsa and Julian day.
 
-**More tab** — saved charts (on-device `localStorage`), 7 ayanamsas (Lahiri, KP, Fagan/Bradley,
-Raman, Yukteshwar, True Chitra, True Revati), **mean or true lunar node**, engine info, licenses.
+**More tab** — saved charts (on-device `localStorage`), 24 ayanamsas (Lahiri, KP, Raman, Fagan/Bradley,
+Yukteshwar, True Chitra, True Revati, Surya Siddhanta, galactic options and more), **mean or true lunar
+node**, `.jhd` import/export, engine info, licenses.
 
 **Birth entry** — searchable database of **70,029 places**; picking a city fills latitude,
 longitude and IANA zone, and the UTC offset is resolved *for that date* via `Intl` (DST-aware,
@@ -165,7 +166,7 @@ node app/tools/ui-shots.mjs           # screenshots of every tab (needs Chrome o
 ## Known limits
 
 - **Not a full JHora clone.** JHora's binary carries 74 dasa systems and divisions up to D-81;
-  this app implements Vimshottari + Yogini (3 levels each) and 18 vargas. No Jaimini rasi
+  this app implements Vimshottari + Yogini (3 levels each) and 21 vargas. No Jaimini rasi
   dasas, no yogas catalogue, no transit/matching modules, no Sudarshana/Kota chakras.
 - Ashtakavarga covers BAV + SAV only — no Shodhya (reduction) or Pinda calculation.
 - Whole-sign houses only; no bhava-chalit / Sripati / Placidus cusps.
