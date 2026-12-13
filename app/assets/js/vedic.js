@@ -421,6 +421,18 @@
         }
         return null;
       }
+      if (dasha.system === "ashtottari") {
+        const li = ASH_ORDER.indexOf(ad.lord);
+        let c = ad.start;
+        for (let k = 0; k < 8; k++) {
+          const l = ASH_ORDER[(li + k) % 8];
+          const yrs = (ad.years * ASH_YEARS[l]) / ASH_TOTAL;
+          const e = c + yrs * YEAR_DAYS;
+          if (jdNow >= c && jdNow < e) return { lord: l, start: c, end: e };
+          c = e;
+        }
+        return null;
+      }
       const li = DASHA_ORDER.indexOf(ad.lord);
       let c = ad.start;
       for (let k = 0; k < 9; k++) {
@@ -743,14 +755,72 @@
              balanceLord: first.lord, periods };
   }
 
+  /* ---------------------------------------------------- ashtottari --- */
+  // Nakshatra groups per lord as used by Jagannatha Hora 8.0. The mapping was
+  // derived from JHora's own Ashtottari output for all 27 nakshatras (see
+  // research/JHORA-8.0-INVENTORY.md and research/infer-ashtottari.mjs).
+  const ASH_ORDER = ["Su", "Mo", "Ma", "Me", "Sa", "Ju", "Ra", "Ve"];
+  const ASH_YEARS = { Su: 6, Mo: 15, Ma: 8, Me: 17, Sa: 10, Ju: 19, Ra: 12, Ve: 21 };
+  const ASH_TOTAL = 108;
+  const NAK_SPAN = 360 / 27;
+  const ASH_GROUPS = [
+    { lord: "Ra", start: 25, count: 4 }, // U.Bhadrapada, Revati, Ashwini, Bharani
+    { lord: "Ve", start: 2, count: 3 },  // Krittika .. Mrigashira
+    { lord: "Su", start: 5, count: 4 },  // Ardra .. Ashlesha
+    { lord: "Mo", start: 9, count: 3 },  // Magha .. U.Phalguni
+    { lord: "Ma", start: 12, count: 4 }, // Hasta .. Vishakha
+    { lord: "Me", start: 16, count: 3 }, // Anuradha .. Mula
+    { lord: "Sa", start: 19, count: 3 }, // P.Ashadha .. Shravana
+    { lord: "Ju", start: 22, count: 3 }  // Dhanishta .. P.Bhadrapada
+  ];
+
+  // The balance is measured across the whole nakshatra group of the Moon.
+  function ashtottariStart(moonLon) {
+    const lon = norm360(moonLon);
+    const nakIdx = Math.floor(lon / NAK_SPAN);
+    const g = ASH_GROUPS.find((x) => ((nakIdx - x.start + 27) % 27) < x.count);
+    const elapsed = norm360(lon - g.start * NAK_SPAN) / (g.count * NAK_SPAN);
+    return { lord: g.lord, elapsed };
+  }
+
+  function ashtottariDasha(moonLon, jdBirth) {
+    const { lord: startLord, elapsed } = ashtottariStart(moonLon);
+    const startIdx = ASH_ORDER.indexOf(startLord);
+    const startYears = ASH_YEARS[startLord];
+    const firstStart = jdBirth - elapsed * startYears * YEAR_DAYS;
+    const periods = [];
+    let cursor = firstStart;
+    for (let i = 0; i < 8; i++) {
+      const lord = ASH_ORDER[(startIdx + i) % 8];
+      const years = ASH_YEARS[lord];
+      const start = cursor, end = start + years * YEAR_DAYS;
+      const antar = [];
+      let ac = start;
+      const li = ASH_ORDER.indexOf(lord);
+      for (let j = 0; j < 8; j++) {
+        const al = ASH_ORDER[(li + j) % 8];
+        const ay = (years * ASH_YEARS[al]) / ASH_TOTAL;
+        antar.push({ lord: al, start: ac, end: ac + ay * YEAR_DAYS, years: ay });
+        ac += ay * YEAR_DAYS;
+      }
+      periods.push({
+        lord, years, start, end, antar,
+        atBirth: i === 0, balanceYears: i === 0 ? (1 - elapsed) * years : years
+      });
+      cursor = end;
+    }
+    return { system: "ashtottari", cycle: ASH_TOTAL, startLord, periods,
+      balanceYears: (1 - elapsed) * startYears };
+  }
+
   const api = {
-    init, setAyanamsa, setNodeMode, computeChart, vimshottari, yoginiDasha, findCurrentDasha,
+    init, setAyanamsa, setNodeMode, computeChart, vimshottari, yoginiDasha, ashtottariDasha, findCurrentDasha,
     panchangaOf, ashtakavarga, vargaSign, nakshatraOf, dignityOf, julianDayUT, jdToDate,
     fmtDate, fmtDateTime, dms, norm360, riseSet, upagrahasOf, riseSetTimes, localMidnight,
     karakasOf, arudhaOf, arudhasOf, KARAKA_CODES, ARUDHA_CODES,
     specialLagnasOf, varnadaOf,
     SIGNS, PLANETS, NAKSHATRAS, VARGAS, AYANAMSAS, DASHA_ORDER, DASHA_YEARS, WEEKDAYS,
-    YOGINIS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
+    YOGINIS, ASH_ORDER, ASH_YEARS, ASH_GROUPS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
     get engine() { return swe; },
     get ayanamsaId() { return sidMode; },
     get nodeMode() { return nodeMode; }
