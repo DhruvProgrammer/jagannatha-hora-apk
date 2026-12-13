@@ -155,7 +155,7 @@
     const c = state.chart;
     if (!c) return;
     renderSummary(); renderChart(); renderStrip(); renderPlanets(); renderDasha();
-    renderAshtakavarga(); renderPanchanga(); renderJaimini(); renderSaved();
+    renderAshtakavarga(); renderPanchanga(); renderJaimini(); renderSpecialLagnas(); renderSaved();
   }
 
   function renderSummary() {
@@ -383,6 +383,24 @@
     }).join("");
     $("arudhaRow").innerHTML = c.arudhas.houses.map((a) =>
       `<div class="vcell"><b>${a.code}</b><span>${V.SIGNS[a.arudha].ab}</span></div>`).join("");
+  }
+
+  /* --------------------------------------------------- special lagnas --- */
+  function renderSpecialLagnas() {
+    const sl = state.chart.specialLagnas || {};
+    const at = (lon, signOnly) => {
+      if (!Number.isFinite(lon)) return "—";
+      const s = Math.floor(lon / 30) % 12;
+      return `${V.SIGNS[s].ab}${signOnly ? "" : " " + V.dms(lon - s * 30, false)}`;
+    };
+    const cell = (label, val, sub) => `<div class="pcell"><small>${label}</small><b>${val}</b><em>${sub}</em></div>`;
+    $("specialLagnaGrid").innerHTML =
+      cell("Hora", at(sl.horaLagna), "1 sign / hour") +
+      cell("Ghati", at(sl.ghatiLagna), "1 sign / ghati") +
+      cell("Bhava", at(sl.bhavaLagna), "1 sign / 2 hours") +
+      cell("Sree", at(sl.sreeLagna), "Moon's nakshatra share") +
+      cell("Indu", at(sl.induLagna, true), "from the 9th lords") +
+      cell("Varnada", at(sl.varnadaLagna, true), "lagna + hora lagna");
   }
 
   /* ---------------------------------------------------------- saved --- */
