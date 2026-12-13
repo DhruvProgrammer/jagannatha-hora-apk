@@ -340,6 +340,7 @@
       riseSetTimes: riseSetTimes(input, jd),
       karakas: karakasOf(bodies),
       arudhas: arudhasOf({ ascSign, bodies }),
+      specialLagnas: specialLagnasOf(input, jd, ascSid, moon.lon),
       weekday: WEEKDAYS[weekdayOf(jd)],
       varaLord: VARA_LORD[weekdayOf(jd)]
     };
@@ -529,6 +530,58 @@
     });
   }
 
+  /* ------------------------------------------------ special lagnas --- */
+  // Kalas (rays) of the planets, for the Indu lagna (Uttara Kalamrita 4).
+  const KALAS = { Su: 30, Mo: 16, Ma: 6, Me: 8, Ju: 10, Ve: 12, Sa: 1 };
+
+  function calcLon(jd, ipl) {
+    const r = swe.swe_calc_ut(jd, ipl, FLAGS());
+    return norm360(Array.isArray(r) ? r[0] : r.longitude);
+  }
+
+  /**
+   * Varnada lagna: number both signs (odd forward from Aries, even backward
+   * from Pisces); add when both have the same parity, subtract otherwise;
+   * count the result out - forward from Aries for an odd lagna, backward
+   * from Pisces for an even one (BPHS 5.10-13).
+   */
+  function varnadaOf(a, b) {
+    const oddA = a % 2 === 0, oddB = b % 2 === 0;
+    const numA = oddA ? a + 1 : 12 - a;
+    const numB = oddB ? b + 1 : 12 - b;
+    const total = oddA === oddB ? numA + numB : Math.abs(numA - numB);
+    return oddA ? (total - 1) % 12 : (12 - total) % 12;
+  }
+
+  /** Special lagnas: timed ones from the Sun at sunrise (BPHS 5), plus Sree/Indu. */
+  function specialLagnasOf(input, jd, ascSid, moonLon) {
+    const out = {};
+    const m = localMidnight(jd, input.tzHours);
+    const srToday = riseSet(m, input.lat, input.lon, true);
+    const srYesterday = riseSet(m - 1.1, input.lat, input.lon, true);
+    const sunrise = jd < srToday ? srYesterday : srToday;
+    if (Number.isFinite(sunrise)) {
+      const sunAtSunrise = calcLon(sunrise, 0);
+      const ghatis = (jd - sunrise) * 60; // one ghati = 24 minutes = 1/60 of a day
+      out.bhavaLagna = norm360(sunAtSunrise + (ghatis / 5) * 30);
+      out.horaLagna = norm360(sunAtSunrise + (ghatis / 2.5) * 30);
+      out.ghatiLagna = norm360(sunAtSunrise + ghatis * 30);
+      out.sunrise = sunrise;
+    }
+    // Sree lagna: lagna advanced by the Moon's crossed share of its nakshatra.
+    const nak = nakshatraOf(moonLon);
+    out.sreeLagna = norm360(ascSid + nak.elapsed * 360);
+    // Indu lagna: kalas of the 9th lords from lagna and Moon, counted from Moon.
+    const l9 = SIGNS[(Math.floor(ascSid / 30) + 8) % 12].lord;
+    const m9 = SIGNS[(Math.floor(moonLon / 30) + 8) % 12].lord;
+    const rem = (KALAS[l9] + KALAS[m9] - 1) % 12;
+    out.induLagna = norm360(Math.floor(moonLon / 30) * 30 + rem * 30);
+    if (Number.isFinite(out.horaLagna)) {
+      out.varnadaLagna = varnadaOf(Math.floor(ascSid / 30), Math.floor(out.horaLagna / 30)) * 30;
+    }
+    return out;
+  }
+
   /* ------------------------------------------------------ jaimini --- */
   const KARAKA_CODES = ["AK", "AmK", "BK", "MK", "PiK", "PK", "GK", "DK"];
   const CORE_PLANETS = ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"];
@@ -691,6 +744,7 @@
     panchangaOf, ashtakavarga, vargaSign, nakshatraOf, dignityOf, julianDayUT, jdToDate,
     fmtDate, fmtDateTime, dms, norm360, riseSet, upagrahasOf, riseSetTimes, localMidnight,
     karakasOf, arudhaOf, arudhasOf, KARAKA_CODES, ARUDHA_CODES,
+    specialLagnasOf, varnadaOf,
     SIGNS, PLANETS, NAKSHATRAS, VARGAS, AYANAMSAS, DASHA_ORDER, DASHA_YEARS, WEEKDAYS,
     YOGINIS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
     get engine() { return swe; },
