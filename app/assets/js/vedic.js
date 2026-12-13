@@ -36,7 +36,10 @@
     { key: "Ve", name: "Venus", ab: "Ve", glyph: "♀", se: 3, color: "#ff9ee0" },
     { key: "Sa", name: "Saturn", ab: "Sa", glyph: "♄", se: 6, color: "#9aa7ff" },
     { key: "Ra", name: "Rahu", ab: "Ra", glyph: "☊", se: 10, color: "#b39ddb" },
-    { key: "Ke", name: "Ketu", ab: "Ke", glyph: "☋", se: null, color: "#8d9bb5" }
+    { key: "Ke", name: "Ketu", ab: "Ke", glyph: "☋", se: null, color: "#8d9bb5" },
+    { key: "Ur", name: "Uranus", ab: "Ur", glyph: "♅", se: 7, color: "#7fd4d4" },
+    { key: "Ne", name: "Neptune", ab: "Ne", glyph: "♆", se: 8, color: "#7f9fd4" },
+    { key: "Pl", name: "Pluto", ab: "Pl", glyph: "♇", se: 9, color: "#c98fb0" }
   ];
 
   const NAKSHATRAS = [
@@ -76,7 +79,8 @@
   // Exaltation (sign index, deep-exaltation degree); debilitation is 6 signs on.
   const EXALT = { Su: [0, 10], Mo: [1, 3], Ma: [9, 28], Me: [5, 15], Ju: [3, 5], Ve: [11, 27], Sa: [6, 20] };
   const OWN = {
-    Su: [4], Mo: [3], Ma: [0, 7], Me: [2, 5], Ju: [8, 11], Ve: [1, 6], Sa: [9, 10]
+    Su: [4], Mo: [3], Ma: [0, 7], Me: [2, 5], Ju: [8, 11], Ve: [1, 6], Sa: [9, 10],
+    Ur: [10], Ne: [11], Pl: [7]
   };
   const MOOLATRIKONA = { Su: [4, 0, 20], Mo: [1, 4, 20], Ma: [0, 0, 12], Me: [5, 16, 20], Ju: [8, 0, 10], Ve: [6, 0, 5], Sa: [10, 0, 20] };
 
@@ -527,6 +531,7 @@
 
   /* ------------------------------------------------------ jaimini --- */
   const KARAKA_CODES = ["AK", "AmK", "BK", "MK", "PiK", "PK", "GK", "DK"];
+  const CORE_PLANETS = ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke"];
 
   /**
    * Chara karakas: the 8 planets (7 grahas + Rahu, never Ketu or lagna) ranked
@@ -566,7 +571,7 @@
       const lord = SIGNS[sign].lord;
       return { code, house: i + 1, sign, lord, arudha: arudhaOf(sign, pos[lord]) };
     });
-    const grahas = Object.keys(pos).filter((k) => k !== "As").map((k) => ({
+    const grahas = Object.keys(pos).filter((k) => CORE_PLANETS.includes(k)).map((k) => ({
       key: k, sign: pos[k], arudha: arudhaOf(pos[k], pos[SIGNS[pos[k]].lord])
     }));
     return { houses, grahas };
