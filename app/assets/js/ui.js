@@ -249,15 +249,19 @@
     const c = state.chart;
     const nowJd = V.julianDayUT(...(() => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours() + d.getMinutes() / 60, -d.getTimezoneOffset() / 60]; })());
     const yogini = state.dashaSystem === "yogini";
+    const ashtottari = state.dashaSystem === "ashtottari";
     const moon = c.bodies.find((b) => b.key === "Mo");
-    const dasha = yogini ? V.yoginiDasha(moon.lon, c.jd) : c.dasha;
+    const dasha = yogini ? V.yoginiDasha(moon.lon, c.jd)
+      : ashtottari ? V.ashtottariDasha(moon.lon, c.jd) : c.dasha;
     const cur = V.findCurrentDasha({ dasha }, nowJd);
     const nameOf = (k) => (V.PLANETS.find((p) => p.key === k) || {}).name || k;
     const labelOf = (p) => yogini && p.name ? p.name : nameOf(p.lord);
     const fd = (jd) => V.fmtDate(V.jdToDate(jd, c.input.tzHours));
     $("dashaTitle").innerHTML = yogini
       ? `Yogini dasha <span class="hint">36-year cycle</span>`
-      : `Vimshottari mahadasha <span class="hint">120-year cycle</span>`;
+      : ashtottari
+        ? `Ashtottari mahadasha <span class="hint">108-year cycle</span>`
+        : `Vimshottari mahadasha <span class="hint">120-year cycle</span>`;
     for (const b of $("dashaSystem").querySelectorAll(".seg-btn"))
       b.classList.toggle("active", b.dataset.system === state.dashaSystem);
 
@@ -270,7 +274,7 @@
          </div>
          <div class="progress"><i style="width:${((nowJd - cur.md.start) / (cur.md.end - cur.md.start) * 100).toFixed(1)}%"></i></div>
          <div class="hint" style="margin-top:6px">${fd(cur.md.start)} → ${fd(cur.md.end)}</div>`
-      : `<div class="card-title">Running now</div><div class="empty">The ${yogini ? "108" : "120"}-year span from this birth does not cover today.</div>`;
+      : `<div class="card-title">Running now</div><div class="empty">The ${yogini || ashtottari ? "108" : "120"}-year span from this birth does not cover today.</div>`;
 
     const balance = dasha.balanceYears;
     $("dashaList").innerHTML = dasha.periods.map((p, idx) => {
