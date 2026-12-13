@@ -231,7 +231,8 @@ check("bhava lagna advances exactly 15° per hour", Math.abs(diff360(slB.bhavaLa
 check("varnada of Leo lagna and Libra hora lagna is Pisces", V.varnadaOf(4, 6) === 11, String(V.varnadaOf(4, 6)));
 check("varnada from an even lagna counts back from Pisces", V.varnadaOf(1, 6) === 8, String(V.varnadaOf(1, 6)));
 check("sree and indu lagnas are computed",
-  Number.isFinite(nagpur.specialLagnas.sreeLagna) && nagpur.specialLagnas.induLagna % 30 === 0);
+  Number.isFinite(nagpur.specialLagnas.sreeLagna) &&
+  Math.abs(nagpur.specialLagnas.induLagna - nagpur.bodies.find((b) => b.key === "Mo").lon) % 30 < 1e-9);
 
 /* 12. Mean vs true node */
 V.setNodeMode("true");
