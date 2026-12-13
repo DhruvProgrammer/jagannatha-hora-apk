@@ -11,7 +11,7 @@ Hora is an independent Android reimplementation of the Jagannatha Hora feature c
 
 ## Install
 
-The signed APK ships in this repository: [`apk/Hora.apk`](apk/Hora.apk) (2,096,043 bytes, SHA-256 `ff19f4a7561394f71cfab13d235d9d93c81cf3825f407ec13bbfd8268102be4e`).
+The signed APK ships in this repository: [`apk/Hora.apk`](apk/Hora.apk) (2,186,364 bytes, SHA-256 `1ea864f041dd92bbbe286c2f29db43c3f5b53e79d4a088ad4da2689f1b66260d`).
 
 ```bash
 adb install -r apk/Hora.apk
@@ -30,7 +30,7 @@ Or copy the file to the phone and open it with "install unknown apps" allowed. T
 ## Features
 
 - **Chart** — North Indian (diamond) and South Indian (grid) layouts, 21 divisional charts D-1…D-81 with classical Parashara rules (including the unequal D-30 divisions), plus a varga strip showing the lagna in every division.
-- **Planets** — all 10 bodies with sign, exact D°M′S″, nakshatra + pada + lord, whole-sign house, retrograde flag and dignity (exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart and the 11 classical upagrahas.
+- **Planets** — all 13 bodies with sign, exact D°M′S″, nakshatra + pada + lord, whole-sign house, retrograde flag and dignity (exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart and the 11 classical upagrahas.
 - **Dasha** — Vimshottari (120-year cycle, with dasha-sesham at birth) and Yogini (36-year cycle, shown over 3 cycles), both with expandable antardashas and a live "running now" panel (mahadasha / antardasha / pratyantardasha).
 - **Ashtakavarga** — Sarvashtakavarga as a 12-sign heat map (the classical 337-bindu total) and Bhinnashtakavarga for each planet, with the full 8 × 12 contributor matrix.
 - **Panchanga** — tithi (paksha + % elapsed), nakshatra, yoga, karana, vara and its lord, luminary speeds, ayanamsa and Julian day.
@@ -86,7 +86,7 @@ Regenerate the vendor bundles with `node app/tools/prepare-vendor.mjs`.
 
 | Check | Result |
 |---|---|
-| Engine self-test (42 assertions) | **all passed** |
+| Engine self-test (84 assertions) | **all passed** |
 | Planets vs `astronomy-engine` (independent VSOP87/ELP), 5 charts × 7 bodies | worst Δ **11.26″** |
 | Ascendant vs numeric eastern-horizon search | worst Δ **14.84″** |
 | Lahiri ayanamsa @ J2000 | 23.8571° (published ≈ 23.853°) |
