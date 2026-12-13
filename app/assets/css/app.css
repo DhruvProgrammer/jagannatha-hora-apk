@@ -253,6 +253,12 @@ input::placeholder{color:var(--faint)}
 .cg-center-t{fill:var(--gold);font-size:13px;font-weight:700}
 .cg-center-s{fill:var(--muted);font-size:10.5px}
 
+/* ---------------------------------------------------------- jaimini --- */
+.kara-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kara{text-align:center;padding:9px 4px;border-radius:9px;background:var(--surface2);border:1px solid var(--line-soft)}
+.kara b{display:block;font-size:14px}
+.kara small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+
 /* --------------------------------------------------------- ashtakavarga --- */
 .seg.wrap{flex-wrap:wrap}
 .seg.wrap .seg-btn{flex:1 1 auto;min-width:44px;padding:8px 6px}
