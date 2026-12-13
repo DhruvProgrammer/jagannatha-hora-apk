@@ -334,6 +334,8 @@
       dasha: vimshottari(moon.lon, jd),
       upagrahas: upagrahasOf(input, jd, sun.lon),
       riseSetTimes: riseSetTimes(input, jd),
+      karakas: karakasOf(bodies),
+      arudhas: arudhasOf({ ascSign, bodies }),
       weekday: WEEKDAYS[weekdayOf(jd)],
       varaLord: VARA_LORD[weekdayOf(jd)]
     };
@@ -523,6 +525,53 @@
     });
   }
 
+  /* ------------------------------------------------------ jaimini --- */
+  const KARAKA_CODES = ["AK", "AmK", "BK", "MK", "PiK", "PK", "GK", "DK"];
+
+  /**
+   * Chara karakas: the 8 planets (7 grahas + Rahu, never Ketu or lagna) ranked
+   * by degree within their sign, descending. Rahu counts from the end of the
+   * sign (30° - degree). Equal degrees fall back to planetary order.
+   */
+  function karakasOf(bodies) {
+    const order = ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra"];
+    const list = bodies
+      .filter((b) => order.includes(b.key))
+      .map((b) => ({ key: b.key, deg: b.key === "Ra" ? 30 - b.degInSign : b.degInSign }));
+    list.sort((a, b) => (b.deg - a.deg) || (order.indexOf(a.key) - order.indexOf(b.key)));
+    return list.map((p, i) => ({ code: KARAKA_CODES[i], key: p.key, deg: p.deg }));
+  }
+
+  /**
+   * Arudha pada of a house: count from the house to its lord, then the same
+   * count again from the lord. If the result falls in the house itself or the
+   * 7th from it, take the 10th from the result instead (Jaimini exception).
+   */
+  function arudhaOf(sign, lordSign) {
+    const dist = (lordSign - sign + 12) % 12;
+    let a = (lordSign + dist) % 12;
+    const fromHouse = (a - sign + 12) % 12;
+    if (fromHouse === 0 || fromHouse === 6) a = (a + 9) % 12;
+    return a;
+  }
+
+  const ARUDHA_CODES = ["AL", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "UL"];
+
+  /** Arudhas of the 12 houses plus graha arudhas, all in the rasi chart. */
+  function arudhasOf(chart) {
+    const pos = {};
+    for (const b of chart.bodies) pos[b.key] = b.sign;
+    const houses = ARUDHA_CODES.map((code, i) => {
+      const sign = (chart.ascSign + i) % 12;
+      const lord = SIGNS[sign].lord;
+      return { code, house: i + 1, sign, lord, arudha: arudhaOf(sign, pos[lord]) };
+    });
+    const grahas = Object.keys(pos).filter((k) => k !== "As").map((k) => ({
+      key: k, sign: pos[k], arudha: arudhaOf(pos[k], pos[SIGNS[pos[k]].lord])
+    }));
+    return { houses, grahas };
+  }
+
   /* ------------------------------------------------- ashtakavarga --- */
   /* Bhinnashtakavarga: for each of the 7 planets, the houses (counted from
    * each of 8 reference points) that contribute a bindu. Classical BPHS tables.
@@ -636,6 +685,7 @@
     init, setAyanamsa, setNodeMode, computeChart, vimshottari, yoginiDasha, findCurrentDasha,
     panchangaOf, ashtakavarga, vargaSign, nakshatraOf, dignityOf, julianDayUT, jdToDate,
     fmtDate, fmtDateTime, dms, norm360, riseSet, upagrahasOf, riseSetTimes, localMidnight,
+    karakasOf, arudhaOf, arudhasOf, KARAKA_CODES, ARUDHA_CODES,
     SIGNS, PLANETS, NAKSHATRAS, VARGAS, AYANAMSAS, DASHA_ORDER, DASHA_YEARS, WEEKDAYS,
     YOGINIS, AV_TABLES, AV_REF, AV_EXPECTED_TOTAL,
     get engine() { return swe; },
