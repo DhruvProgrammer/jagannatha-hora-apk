@@ -234,6 +234,36 @@ check("sree and indu lagnas are computed",
   Number.isFinite(nagpur.specialLagnas.sreeLagna) &&
   Math.abs(nagpur.specialLagnas.induLagna - nagpur.bodies.find((b) => b.key === "Mo").lon) % 30 < 1e-9);
 
+/* 11f. Ashtottari dasha - JHora's own dates for Gandhi's chart as the oracle */
+const prevAy = V.ayanamsaId;
+V.setAyanamsa(43); // Lahiri 1940 - JHora's ayanamsa, so only dasha logic is compared
+const gandhiJH = V.computeChart({
+  year: 1869, month: 10, day: 2, hour: 7, minute: 20, second: 0,
+  lat: 21.6167, lon: 69.8167, tzHours: 4.654444, name: "Test", place: "Porbandar"
+});
+V.setAyanamsa(prevAy);
+const ash = V.ashtottariDasha(gandhiJH.bodies.find((b) => b.key === "Mo").lon, gandhiJH.jd);
+check("ashtottari has 8 mahadashas totalling 108 years",
+  ash.periods.length === 8 && Math.abs(ash.periods.reduce((s, p) => s + p.years, 0) - 108) < 1e-9);
+const ashOracle = [
+  ["Su", 1863, 12, 21], ["Mo", 1869, 12, 20], ["Ma", 1884, 12, 20], ["Me", 1892, 12, 20],
+  ["Sa", 1909, 12, 22], ["Ju", 1919, 12, 22], ["Ra", 1938, 12, 22], ["Ve", 1950, 12, 22]
+];
+for (const [lord, y, mo, d] of ashOracle) {
+  const p = ash.periods.find((x) => x.lord === lord);
+  const dt = V.jdToDate(p.start, gandhiJH.input.tzHours);
+  const days = Math.abs((Date.UTC(dt.year, dt.month - 1, dt.day) - Date.UTC(y, mo - 1, d)) / 86400000);
+  check(`ashtottari ${lord} mahadasha starts ${y}-${mo}-${d} (JHora)`, days <= 2,
+    `${dt.year}-${dt.month}-${dt.day} (off ${days} d)`);
+}
+check("ashtottari antardashas nest inside their mahadasha",
+  ash.periods.every((p) => p.antar.length === 8 &&
+    Math.abs(p.antar[0].start - p.start) < 1e-9 && Math.abs(p.antar[7].end - p.end) < 1e-9));
+const ashNow = V.findCurrentDasha({ dasha: ash }, V.julianDayUT(1870, 1, 1, 12, 4.654444));
+check("ashtottari current period at 1870-01-01 is Moon/Moon/Moon",
+  ashNow && ashNow.md.lord === "Mo" && ashNow.ad.lord === "Mo" && ashNow.pd && ashNow.pd.lord === "Mo",
+  ashNow ? `${ashNow.md.lord}/${ashNow.ad.lord}/${ashNow.pd?.lord}` : "none");
+
 /* 12. Mean vs true node */
 V.setNodeMode("true");
 const trueNode = V.computeChart(gandhi.input).bodies.find((b) => b.key === "Ra").lon;
