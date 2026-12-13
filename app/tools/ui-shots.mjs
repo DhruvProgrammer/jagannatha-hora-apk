@@ -105,6 +105,15 @@ const yoginiFacts = await evaluate(`({
   now: document.querySelector('#dashaNow .now-grid')?.textContent.replace(/\\s+/g,' ').trim()
 })`);
 console.log("yogini:", JSON.stringify(yoginiFacts));
+await evaluate(`document.querySelector('.seg-btn[data-system="ashtottari"]').click(); window.scrollTo(0,0); 1`);
+await sleep(700);
+await shot("ashtottari");
+const ashFacts = await evaluate(`({
+  title: document.getElementById('dashaTitle').textContent.replace(/\\s+/g,' ').trim(),
+  periods: document.querySelectorAll('#dashaList .drow').length,
+  now: document.querySelector('#dashaNow .now-grid')?.textContent.replace(/\\s+/g,' ').trim()
+})`);
+console.log("ashtottari:", JSON.stringify(ashFacts));
 await evaluate(`document.querySelector('.seg-btn[data-system="vimshottari"]').click(); 1`);
 
 // ashtakavarga: switch BAV planet + true node
