@@ -13,7 +13,7 @@ static reverse-engineering study in [`research/REVERSE-ENGINEERING.md`](research
 | Version | 1.1 (versionCode 2) |
 | minSdk / targetSdk | 21 (Android 5.0) / 34 (Android 14) |
 | Size | 2,186,364 bytes |
-| SHA-256 | `9060fdb83789368aa1ef0e12c2aaefdcfd343d56a377ae74aab8bc15793b2f27` |
+| SHA-256 | `41cb9e572dd4115857c00851cbcf04f967320d12ccbb4ab78dddd8d3642bd2cb` |
 | Permissions | **none** — no network, no storage, no location |
 | Signing | v1 + v2 + v3, self-signed `CN=Hora` (`apk/hora.keystore`, store/key pass `hora123`) |
 | Cert SHA-256 | `f084e09da0e60afcd35ca19b45f861cb35f0e441e4a8c7b7364e0bcad9ac631c` |
