@@ -218,6 +218,21 @@ check("arudha lagna is never the lagna or the 7th from it",
   ((ar.houses[0].arudha - nagpur.ascSign + 12) % 12) % 6 !== 0, V.SIGNS[ar.houses[0].arudha].en);
 check("graha arudhas cover the 9 planets", ar.grahas.length === 9);
 
+/* 11e. Special lagnas */
+const slA = V.computeChart({ ...nagpur.input, hour: 8 }).specialLagnas;
+const slB = V.computeChart({ ...nagpur.input, hour: 9 }).specialLagnas;
+const diff360 = (x) => Math.abs(V.norm360(x));
+check("hora lagna advances exactly one sign per hour", Math.abs(diff360(slB.horaLagna - slA.horaLagna) - 30) < 1e-6,
+  diff360(slB.horaLagna - slA.horaLagna).toFixed(4));
+check("ghati lagna advances exactly 75° per hour", Math.abs(diff360(slB.ghatiLagna - slA.ghatiLagna) - 75) < 1e-6,
+  diff360(slB.ghatiLagna - slA.ghatiLagna).toFixed(4));
+check("bhava lagna advances exactly 15° per hour", Math.abs(diff360(slB.bhavaLagna - slA.bhavaLagna) - 15) < 1e-6,
+  diff360(slB.bhavaLagna - slA.bhavaLagna).toFixed(4));
+check("varnada of Leo lagna and Libra hora lagna is Pisces", V.varnadaOf(4, 6) === 11, String(V.varnadaOf(4, 6)));
+check("varnada from an even lagna counts back from Pisces", V.varnadaOf(1, 6) === 8, String(V.varnadaOf(1, 6)));
+check("sree and indu lagnas are computed",
+  Number.isFinite(nagpur.specialLagnas.sreeLagna) && nagpur.specialLagnas.induLagna % 30 === 0);
+
 /* 12. Mean vs true node */
 V.setNodeMode("true");
 const trueNode = V.computeChart(gandhi.input).bodies.find((b) => b.key === "Ra").lon;
