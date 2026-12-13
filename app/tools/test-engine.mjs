@@ -234,14 +234,21 @@ check("sree and indu lagnas are computed",
   Number.isFinite(nagpur.specialLagnas.sreeLagna) &&
   Math.abs(nagpur.specialLagnas.induLagna - nagpur.bodies.find((b) => b.key === "Mo").lon) % 30 < 1e-9);
 
-/* 11f. Ashtottari dasha - JHora's own dates for Gandhi's chart as the oracle */
+/* 11f. Ashtottari dasha - JHora's own dates for Gandhi's chart as the oracle.
+   Tolerance 2 days: printed oracle dates are day-truncated, and across all 18
+   oracle charts the worst start-date delta is ~5 days on the longest period
+   (research/compare-oracle.mjs), so this is a close-but-not-exact oracle. */
 const prevAy = V.ayanamsaId;
-V.setAyanamsa(43); // Lahiri 1940 - JHora's ayanamsa, so only dasha logic is compared
-const gandhiJH = V.computeChart({
-  year: 1869, month: 10, day: 2, hour: 7, minute: 20, second: 0,
-  lat: 21.6167, lon: 69.8167, tzHours: 4.654444, name: "Test", place: "Porbandar"
-});
-V.setAyanamsa(prevAy);
+let gandhiJH;
+try {
+  V.setAyanamsa(43); // Lahiri 1940 - JHora's ayanamsa, so only dasha logic is compared
+  gandhiJH = V.computeChart({
+    year: 1869, month: 10, day: 2, hour: 7, minute: 20, second: 0,
+    lat: 21.6167, lon: 69.8167, tzHours: 4.654444, name: "Test", place: "Porbandar"
+  });
+} finally {
+  V.setAyanamsa(prevAy);
+}
 const ash = V.ashtottariDasha(gandhiJH.bodies.find((b) => b.key === "Mo").lon, gandhiJH.jd);
 check("ashtottari has 8 mahadashas totalling 108 years",
   ash.periods.length === 8 && Math.abs(ash.periods.reduce((s, p) => s + p.years, 0) - 108) < 1e-9);
