@@ -198,6 +198,26 @@ const polar = V.computeChart({ year: 1990, month: 12, day: 21, hour: 12, minute:
 check("polar night does not throw and reports no sunrise",
   polar.riseSetTimes.sunrise === null && polar.riseSetTimes.sunset === null, JSON.stringify(polar.riseSetTimes));
 
+/* 11d. Jaimini karakas and arudhas */
+const kk = nagpur.karakas;
+check("8 chara karakas from 8 planets", kk.length === 8 && new Set(kk.map((k) => k.key)).size === 8);
+check("karakas are ordered by degree, descending",
+  kk.every((k, i) => i === 0 || kk[i - 1].deg >= k.deg), kk.map((k) => k.code + ":" + k.key).join(" "));
+check("Rahu's karaka degree counts from the end of the sign", (() => {
+  const ra = kk.find((k) => k.key === "Ra").deg;
+  const body = nagpur.bodies.find((b) => b.key === "Ra").degInSign;
+  return Math.abs(ra - (30 - body)) < 1e-9;
+})());
+check("Ketu and lagna are never karakas", kk.every((k) => k.key !== "Ke" && k.key !== "As"));
+check("arudha: lord in the 3rd → 3rd from the lord", V.arudhaOf(0, 2) === 4, String(V.arudhaOf(0, 2)));
+check("arudha: lord in the house itself → 10th from it", V.arudhaOf(0, 0) === 9);
+check("arudha: lord in the 7th → 10th from the result", V.arudhaOf(0, 3) === 3);
+const ar = nagpur.arudhas;
+check("12 arudha padas, all valid signs", ar.houses.length === 12 && ar.houses.every((h) => h.arudha >= 0 && h.arudha < 12));
+check("arudha lagna is never the lagna or the 7th from it",
+  ((ar.houses[0].arudha - nagpur.ascSign + 12) % 12) % 6 !== 0, V.SIGNS[ar.houses[0].arudha].en);
+check("graha arudhas cover the 9 planets", ar.grahas.length === 9);
+
 /* 12. Mean vs true node */
 V.setNodeMode("true");
 const trueNode = V.computeChart(gandhi.input).bodies.find((b) => b.key === "Ra").lon;
