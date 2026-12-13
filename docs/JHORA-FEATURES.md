@@ -34,7 +34,7 @@ Status reflects the current source tree (the APK must be rebuilt to ship it).
 | ◐ | Nine planets + Gulika/Mandi/upagrahas (11 upagrahas done); outer planets Uranus/Neptune/Pluto missing |
 | ☐ | Lagna, bhava lagna, hora lagna, ghati lagna, sree lagna, indu lagna, bhrigu bindu, vighati lagna, pranapada lagna, varnada lagna + 11 varnadas |
 | ◐ | Vyatipata definitions (1 of 2); Gulika/Mandi start/middle/end + portion choice; day start sunrise or 6 am LMT |
-| ☐ | Arudha lagna + 11 arudha padas (all vargas), Chandra/Surya arudhas, graha arudhas |
+| ◐ | Arudha padas - AL + 11 house padas and graha arudhas in the rasi chart ✅; in all vargas ☐; Chandra/Surya arudhas ☐ |
 | ☐ | Kunda, bhrigu bindu, yogi/sahayogi/avayogi, deha/prana/mrityu sphuta, trisphuta |
 
 ## Basic calculations
@@ -46,7 +46,8 @@ Status reflects the current source tree (the APK must be rebuilt to ship it).
 | ◐ | Longitude/latitude/distance/speeds - computed; UI shows longitude and speed |
 | ◐ | Divisional longitudes - varga sign only, not the longitude inside the varga |
 | ☐ | Taras (navatara), special taras, nakshatra aspects, latta |
-| ☐ | Special tithis, chara karakas (8/7), Brahma/Rudra/Maheswara |
+| ◐ | Chara karakas - 8-karaka scheme ✅, 7-karaka scheme ☐ |
+| ☐ | Brahma, Rudra, Maheswara |
 | ☐ | 64th navamsa, 22nd drekkana, ayudha/sarpa/pakshi drekkana |
 | ☐ | 36 sahamas, mrityu bhaga, pushkara bhaga |
 | ◐ | Panchanga - tithi/yoga/karana/vara/nakshatra/ayanamsa at birth ✅; sunrise/sunset/moonrise/moonset ✅; lunar year/month, hora, kaala ☐ |
