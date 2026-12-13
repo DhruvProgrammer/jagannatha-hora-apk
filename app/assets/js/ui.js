@@ -155,7 +155,7 @@
     const c = state.chart;
     if (!c) return;
     renderSummary(); renderChart(); renderStrip(); renderPlanets(); renderDasha();
-    renderAshtakavarga(); renderPanchanga(); renderSaved();
+    renderAshtakavarga(); renderPanchanga(); renderJaimini(); renderSaved();
   }
 
   function renderSummary() {
@@ -372,6 +372,17 @@
       cell("Own / MT", own.length ? own.join(" ") : "none") +
       cell("Ayanamsa", V.dms(c.ayanamsa), c.ayanamsaName) +
       cell("Julian day", c.jd.toFixed(5), "UT at birth");
+  }
+
+  /* ---------------------------------------------------------- jaimini --- */
+  function renderJaimini() {
+    const c = state.chart;
+    $("karakaRow").innerHTML = c.karakas.map((k) => {
+      const p = V.PLANETS.find((x) => x.key === k.key) || {};
+      return `<div class="kara"><b style="color:${p.color || "var(--gold)"}">${esc(p.ab || k.key)}</b><small>${k.code}</small></div>`;
+    }).join("");
+    $("arudhaRow").innerHTML = c.arudhas.houses.map((a) =>
+      `<div class="vcell"><b>${a.code}</b><span>${V.SIGNS[a.arudha].ab}</span></div>`).join("");
   }
 
   /* ---------------------------------------------------------- saved --- */
