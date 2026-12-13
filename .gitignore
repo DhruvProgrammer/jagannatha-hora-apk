@@ -5,3 +5,7 @@ rea/
 # OS junk
 Thumbs.db
 .DS_Store
+
+# Raw string dumps of the Jagannatha Hora binary (analysis only, not redistributed)
+research/jhora-exe-strings.txt
+research/jhora-hlp-strings.txt
