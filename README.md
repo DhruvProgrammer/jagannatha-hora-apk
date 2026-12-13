@@ -11,7 +11,7 @@ Hora is an independent Android reimplementation of the Jagannatha Hora feature c
 
 ## Install
 
-The signed APK ships in this repository: [`apk/Hora.apk`](apk/Hora.apk) (2,186,364 bytes, SHA-256 `9060fdb83789368aa1ef0e12c2aaefdcfd343d56a377ae74aab8bc15793b2f27`).
+The signed APK ships in this repository: [`apk/Hora.apk`](apk/Hora.apk) (2,186,364 bytes, SHA-256 `41cb9e572dd4115857c00851cbcf04f967320d12ccbb4ab78dddd8d3642bd2cb`).
 
 ```bash
 adb install -r apk/Hora.apk
