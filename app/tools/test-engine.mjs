@@ -47,7 +47,7 @@ console.log("  lagna:", V.SIGNS[gandhi.ascSign].en, V.dms(gandhi.ascSid % 30));
 for (const b of gandhi.bodies) {
   console.log(`  ${b.ab} ${V.SIGNS[b.sign].en.padEnd(12)} ${V.dms(b.degInSign).padStart(10)}  ${b.nakshatra.padEnd(18)} pada ${b.pada}  H${String(b.house).padStart(2)}${b.retro ? "  R" : ""}`);
 }
-check("all 10 bodies computed", gandhi.bodies.length === 10 && gandhi.bodies.every((b) => Number.isFinite(b.lon)));
+check("all 13 bodies computed", gandhi.bodies.length === 13 && gandhi.bodies.every((b) => Number.isFinite(b.lon)));
 check("Ketu is exactly opposite Rahu", Math.abs(V.norm360(byKey.Ke.lon - byKey.Ra.lon) - 180) < 1e-9);
 check("lagna house = 1, houses 1..12 unique", new Set(gandhi.bodies.map((b) => b.house)).size >= 1 && byKey.As.house === 1);
 check("Sun in Virgo for 2 Oct (sidereal)", byKey.Su.sign === 5, V.SIGNS[byKey.Su.sign].en);
