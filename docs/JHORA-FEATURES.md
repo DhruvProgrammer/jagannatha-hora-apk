@@ -2,6 +2,8 @@
 
 The authoritative inventory of Jagannatha Hora's feature surface, kept as the
 tracking checklist for this project. Grouped the same way JHora presents it.
+The installed JHora 8.0 copy was additionally mined for its complete menu and
+option inventory - see [`research/JHORA-8.0-INVENTORY.md`](../research/JHORA-8.0-INVENTORY.md).
 
 Legend: **✅** implemented · **◐** partial · **☐** not yet
 
