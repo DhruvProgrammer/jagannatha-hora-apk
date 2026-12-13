@@ -437,7 +437,9 @@
 
   /* ------------------------------------------------ sunrise + upagrahas --- */
   function riseSet(jdUT, lat, lon, isRise, ipl) {
-    const flag = isRise ? swe.SE_CALC_RISE : swe.SE_CALC_SET;
+    // Jagannatha Hora's definition: Hindu rising (disc centre). Verified against
+    // its own sunrise output to within 2 seconds (see research/compare-oracle.mjs).
+    const flag = (isRise ? swe.SE_CALC_RISE : swe.SE_CALC_SET) | swe.SE_BIT_HINDU_RISING | swe.SE_BIT_DISC_CENTER;
     const body = ipl == null ? swe.SE_SUN : ipl;
     try {
       const r = swe.swe_rise_trans(jdUT, body, null, swe.SEFLG_MOSEPH, flag, [lon, lat, 0], 1013.25, 20);
@@ -572,12 +574,14 @@
     const nak = nakshatraOf(moonLon);
     out.sreeLagna = norm360(ascSid + nak.elapsed * 360);
     // Indu lagna: kalas of the 9th lords from lagna and Moon, counted from Moon.
+    // JHora keeps Moon's exact longitude and shifts only the sign.
     const l9 = SIGNS[(Math.floor(ascSid / 30) + 8) % 12].lord;
     const m9 = SIGNS[(Math.floor(moonLon / 30) + 8) % 12].lord;
     const rem = (KALAS[l9] + KALAS[m9] - 1) % 12;
-    out.induLagna = norm360(Math.floor(moonLon / 30) * 30 + rem * 30);
+    out.induLagna = norm360(moonLon + rem * 30);
     if (Number.isFinite(out.horaLagna)) {
-      out.varnadaLagna = varnadaOf(Math.floor(ascSid / 30), Math.floor(out.horaLagna / 30)) * 30;
+      // JHora shows the varnada sign with the lagna's own degrees preserved.
+      out.varnadaLagna = norm360(varnadaOf(Math.floor(ascSid / 30), Math.floor(out.horaLagna / 30)) * 30 + (ascSid % 30));
     }
     return out;
   }
