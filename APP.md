@@ -1,6 +1,6 @@
 # Hora — Vedic astrology APK
 
-**Deliverable: [`apk/Hora.apk`](apk/Hora.apk)** — 1.86 MB, signed, installable, fully offline.
+**Deliverable: [`apk/Hora.apk`](apk/Hora.apk)** — 2.09 MB, signed, installable, fully offline.
 
 An independent Android reimplementation of the Jagannatha Hora feature core, informed by the
 static reverse-engineering study in [`research/REVERSE-ENGINEERING.md`](research/REVERSE-ENGINEERING.md).
@@ -12,8 +12,8 @@ static reverse-engineering study in [`research/REVERSE-ENGINEERING.md`](research
 | Label | Hora |
 | Version | 1.1 (versionCode 2) |
 | minSdk / targetSdk | 21 (Android 5.0) / 34 (Android 14) |
-| Size | 1,902,170 bytes |
-| SHA-256 | `b147b71601cd0ee735cd01cf769558e6957ef396b6ec84d1b3d3f2a4d8d6efc3` |
+| Size | 2,186,364 bytes |
+| SHA-256 | `1ea864f041dd92bbbe286c2f29db43c3f5b53e79d4a088ad4da2689f1b66260d` |
 | Permissions | **none** — no network, no storage, no location |
 | Signing | v1 + v2 + v3, self-signed `CN=Hora` (`apk/hora.keystore`, store/key pass `hora123`) |
 | Cert SHA-256 | `f084e09da0e60afcd35ca19b45f861cb35f0e441e4a8c7b7364e0bcad9ac631c` |
@@ -34,7 +34,7 @@ charts D-1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 
 rules (including the unequal 5/5/7/5/8 D-30 divisions); a varga strip showing the lagna's sign in
 every division; tap a planet to see its sign across all vargas.
 
-**Planets tab** — all 10 bodies (Ascendant, Sun…Saturn, Rahu/Ketu): sign, exact D°M′S″,
+**Planets tab** — all 13 bodies (Ascendant, Sun…Saturn, Rahu/Ketu, Uranus/Neptune/Pluto): sign, exact D°M′S″,
 nakshatra + pada + nakshatra lord, whole-sign house, retrograde flag, and dignity
 (exalted / debilitated / own sign / moolatrikona), plus a nakshatra distribution chart and the
 11 classical upagrahas (Gulika, Mandi, Kaala, Mrityu, Ardhaprahara, Yamakantaka, Dhuma,
@@ -69,7 +69,7 @@ and LMT for pre-standardisation dates). Manual lat/lon/offset override always av
 
 ```
 apk/Hora.apk
-├── classes.dex                     MainActivity — WebView shell (Java, 6 classes)
+├── classes.dex                     MainActivity — WebView shell (Java, 7 classes)
 ├── assets/
 │   ├── index.html, css/app.css     UI
 │   ├── js/vedic.js                 astrology engine (signs, vargas, dasha, panchanga)
@@ -88,14 +88,14 @@ Everything is bundled: the WASM is embedded as base64 and instantiated from byte
 The RE study found `swedll32.dll` exporting `_swe_calc_ut@24`, `_swe_azalt@40`, … — Jagannatha
 Hora delegates all astronomy to Swiss Ephemeris. This app uses the **same upstream engine**
 (2.10.03) compiled to WebAssembly, in **Moshier mode**: no `.se1` data files, valid roughly
-3000 BC–3000 AD, which keeps the APK under 2 MB. JHora ships DE431-based `.se1` files; the
+3000 BC–3000 AD, which keeps the APK around 2 MB. JHora ships DE431-based `.se1` files; the
 difference between the two is far below astrological significance (see verification).
 
 ## Verification
 
 | Check | Result | Evidence |
 |---|---|---|
-| Engine self-test (42 assertions) | **ALL PASSED** | `verification/app-engine-tests.txt` |
+| Engine self-test (84 assertions) | **ALL PASSED** | `verification/app-engine-tests.txt` |
 | Planets vs `astronomy-engine` (independent VSOP87/ELP), 5 charts × 7 bodies | worst Δ **11.26″** | `verification/app-ephemeris-crosscheck.txt` |
 | Ascendant vs numeric eastern-horizon search, 5 charts | worst Δ **14.84″** | same file |
 | Lahiri ayanamsa @ J2000 | 23.8571° (published ≈ 23.853°) | same file |
