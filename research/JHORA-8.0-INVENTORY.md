@@ -98,8 +98,12 @@ Three JHora conventions were extracted from the oracle and adopted in the engine
 | Input formats (`.jhd`), atlas format | **Yes** | already decoded in `REVERSE-ENGINEERING.md` |
 | Astronomical positions | **Yes** | same Swiss Ephemeris; `.se1` files can be read by sweph |
 | Exact algorithm source | **No** | compiled Delphi; decompiling to usable source is unrealistic and copying it would violate the freeware licence |
-| Help text | Needs a WinHelp decompressor | `jhora.hlp` is compressed; not plain strings |
-| Behavioural oracle (compare outputs) | **Yes, with GUI automation** | `jhora.exe "<chart>.jhd"` opens a chart from the command line; the Edit menu has "Copy complete calculations". Keystroke automation did not reach the app in the first attempt - needs a SendInput/AutoHotkey-grade driver |
+| Help text | **Yes** | decompiled with `winhlp` (`research/extract-help.py`): 294k chars, 0 parse errors |
+| Behavioural oracle (compare outputs) | **Yes** | `jhora.exe "<chart>.jhd"` opens a chart; posting `WM_COMMAND` for Edit > Copy complete calculations (id 32983) puts ~50 KB of JHora's own calculations on the clipboard - no keystrokes needed (`research/jhora-menu.ps1`) |
+| Dasha views for individual systems | **Not yet** | the Dasa menus live in the chart's popup menu, not the main menu; needs popup-menu automation. The complete-calculations dump already covers Vimsottari, Moola, Ashtottari, Kalachakra, Narayana and Sudasa |
+
+The preferences file is `jhora.ini` under
+`%LOCALAPPDATA%\VirtualStore\Program Files (x86)\Jagannatha Hora\jhcore\`.
 
 ## Strategy used by this project
 
