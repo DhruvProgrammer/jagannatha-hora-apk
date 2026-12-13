@@ -1,16 +1,18 @@
-# Harvests JHora's "Copy complete calculations" output for every sample .jhd.
+# Harvests JHora's "Copy complete calculations" output for every .jhd in a dir.
 # Drives the running window via WM_COMMAND (research/jhora-menu.ps1), reads the
-# clipboard and saves one UTF-8 dump per chart under research/oracle/.
+# clipboard and saves one UTF-8 dump per chart.
+param(
+  [string]$DataDir = "C:\Program Files (x86)\Jagannatha Hora\data",
+  [string]$OutDir = (Join-Path $PSScriptRoot "oracle")
+)
 $ErrorActionPreference = "Stop"
 $exe = "C:\Program Files (x86)\Jagannatha Hora\bin\jhora.exe"
-$dataDir = "C:\Program Files (x86)\Jagannatha Hora\data"
-$outDir = Join-Path $PSScriptRoot "oracle"
-New-Item -ItemType Directory -Force $outDir | Out-Null
+New-Item -ItemType Directory -Force $OutDir | Out-Null
 Get-Process jhora -ErrorAction SilentlyContinue | Stop-Process -Force
 
-foreach ($jhd in Get-ChildItem $dataDir -Filter *.jhd) {
+foreach ($jhd in Get-ChildItem $DataDir -Filter *.jhd) {
   $name = [System.IO.Path]::GetFileNameWithoutExtension($jhd.Name)
-  $dest = Join-Path $outDir "$name.txt"
+  $dest = Join-Path $OutDir "$name.txt"
   if ((Test-Path $dest) -and (Get-Item $dest).Length -gt 5000) { Write-Host "skip $name"; continue }
   Start-Process -FilePath $exe -ArgumentList "`"$($jhd.FullName)`"" | Out-Null
   Start-Sleep -Seconds 6
