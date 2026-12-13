@@ -32,7 +32,7 @@ Status reflects the current source tree (the APK must be rebuilt to ship it).
 | Status | Feature |
 |---|---|
 | ✅ | Nine planets + 3 outer planets + Gulika, Mandi and the 11 upagrahas |
-| ☐ | Lagna, bhava lagna, hora lagna, ghati lagna, sree lagna, indu lagna, bhrigu bindu, vighati lagna, pranapada lagna, varnada lagna + 11 varnadas |
+| ◐ | Lagna, bhava lagna, hora lagna, ghati lagna, sree lagna, indu lagna, varnada lagna ✅; bhrigu bindu, vighati lagna, pranapada lagna + 11 varnadas ☐ |
 | ◐ | Vyatipata definitions (1 of 2); Gulika/Mandi start/middle/end + portion choice; day start sunrise or 6 am LMT |
 | ◐ | Arudha padas - AL + 11 house padas and graha arudhas in the rasi chart ✅; in all vargas ☐; Chandra/Surya arudhas ☐ |
 | ☐ | Kunda, bhrigu bindu, yogi/sahayogi/avayogi, deha/prana/mrityu sphuta, trisphuta |
