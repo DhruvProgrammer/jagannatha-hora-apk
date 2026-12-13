@@ -61,7 +61,7 @@ const slWorst = {};
 
 
 let charts = 0, compared = 0;
-const worst = { body: 0, sl: 0, ay: 0 };
+const worst = { body: 0, sl: 0, ay: 0, ash: 0 };
 const worstRows = [];
 const rows = [];
 for (const f of readdirSync(join(ROOT, "research", "oracle")).filter((f) => f.endsWith(".txt"))) {
@@ -101,11 +101,35 @@ for (const f of readdirSync(join(ROOT, "research", "oracle")).filter((f) => f.en
     const jh = signLon("Ar", +ay[1], +ay[2], +ay[3]);
     worst.ay = Math.max(worst.ay, arcsec(chart.ayanamsa, jh));
   }
+
+  // Ashtottari mahadasha starts vs JHora's printed dates.
+  const ash = V.ashtottariDasha(chart.bodies.find((b) => b.key === "Mo").lon, chart.jd);
+  const ashLords = { Sun: "Su", Moon: "Mo", Mars: "Ma", Merc: "Me", Sat: "Sa", Jup: "Ju", Rah: "Ra", Ven: "Ve" };
+  let inAsh = false, seenAsh = new Set();
+  for (const line of dump.split(/\r?\n/)) {
+    if (line.startsWith("Ashtottari Dasa")) { inAsh = true; continue; }
+    if (!inAsh) continue;
+    const am = /^(Sun|Moon|Mars|Merc|Sat|Jup|Rah|Ven)\s+\w{3,5}\s+(\d{4})-(\d{2})-(\d{2})/.exec(line);
+    if (!am) continue;
+    const lord = ashLords[am[1]];
+    if (seenAsh.has(lord)) continue;
+    seenAsh.add(lord);
+    const p = ash.periods.find((x) => x.lord === lord);
+    if (!p) continue;
+    const dt = V.jdToDate(p.start, input.tzHours);
+    const jhMs = Date.UTC(+am[2], +am[3] - 1, +am[4]);
+    const ourMs = Date.UTC(dt.year, dt.month - 1, dt.day);
+    const days = Math.abs(ourMs - jhMs) / 86400000;
+    worst.ash = Math.max(worst.ash, days);
+    if (days > 2.5) console.log(`  ashtottari ${name} ${lord}: ${days} d`);
+  }
+  if (seenAsh.size !== 8) console.log(`  ashtottari ${name}: only ${seenAsh.size} mahadashas found`);
 }
 console.log(`charts compared: ${charts}, body positions: ${compared}`);
 console.log(`worst body delta:  ${worst.body.toFixed(2)} arcsec`);
 console.log(`worst special-lagna delta: ${worst.sl.toFixed(2)} arcsec`);
 console.log(`worst ayanamsa delta: ${worst.ay.toFixed(2)} arcsec`);
+console.log(`worst ashtottari md date delta: ${worst.ash.toFixed(1)} days`);
 for (const [k, v] of Object.entries(slWorst)) console.log(`  special lagna ${k}: worst ${v.toFixed(1)}"`);
 for (const r of worstRows.sort((a, b) => b.d - a.d).slice(0, 10)) {
   console.log(`  ${r.chart} ${r.body}: ${r.d.toFixed(1)}" ours=${r.ours.toFixed(3)} jhora=${r.jh.toFixed(3)}`);
